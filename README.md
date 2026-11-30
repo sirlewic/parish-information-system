@@ -71,3 +71,11 @@ Start with `--spring.profiles.active=prod`. Use `database/03_app_user.sql` for a
 - `backend/` the application (Maven project)
 - `database/` schema, demo data, optional database user, upgrade patches
 - `docs/` project report (kept out of Git)
+
+## Live demo
+
+The system is deployed on Railway and runs in a Docker container with a managed MySQL database and HTTPS.
+
+**Live URL:** https://parish-information-system-production.up.railway.app/
+
+Demo login details are provided to the examiners separately.
