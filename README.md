@@ -76,6 +76,6 @@ Start with `--spring.profiles.active=prod`. Use `database/03_app_user.sql` for a
 
 The system is deployed on Railway and runs in a Docker container with a managed MySQL database and HTTPS.
 
-**Live URL:** https://parish-information-system-production.up.railway.app/
+**Live URL:** https://parish-information-system-production.up.railway.app
 
 Demo login details are provided to the examiners separately.
