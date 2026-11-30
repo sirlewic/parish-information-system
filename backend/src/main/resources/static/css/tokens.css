@@ -1,0 +1,269 @@
+/* =====================================================================
+   PARISH IS · DESIGN TOKENS  (single source of truth)
+   Light = Forest Green   ·   Dark = Violet Dusk
+   Every page imports THIS file. No hex values outside this file.
+   Theme is set by  <html data-theme="light|dark">  (see theme-init snippet in the spec).
+   ===================================================================== */
+
+/* ---------- 1. PRIMITIVES: the locked palette (never edit, never add) ---------- */
+:root {
+    /* Forest Green, 6 steps */
+    --g-950: #051F20;
+    --g-900: #0B2B26;
+    --g-800: #163832;
+    --g-700: #235347;
+    --g-300: #8EB69B;
+    --g-100: #DAF1DE;
+    /* Violet Dusk, 6 steps */
+    --v-950: #190019;
+    --v-900: #2B124C;
+    --v-700: #522B5B;
+    --v-500: #854F6C;
+    --v-300: #DFB6B2;
+    --v-100: #FBE4D8;
+}
+
+/* ---------- 2. SEMANTIC TOKENS: LIGHT (default) ---------- */
+:root {
+    color-scheme: light;
+
+    /* brand band / sidebar / hero */
+    --primary: #163832;
+    --primary-2: #051F20;
+    --band-glow: rgba(142, 182, 155, .28);
+    --band-edge: rgba(142, 182, 155, .75);
+    --band-outer: 0 0 0 transparent;
+    --on-primary: #DAF1DE; /* text on the band, 10.7:1 */
+    --on-primary-muted: #8EB69B; /* secondary text on the band, 5.7:1 on #163832 */
+
+    /* accent */
+    --accent: #235347;
+    --accent-text: #235347;
+    --accent-soft: #8EB69B;
+
+    /* buttons */
+    --btn-bg: #163832;
+    --btn-ink: #DAF1DE;
+    --btn-shadow: 0 8px 22px rgba(5, 31, 32, .38);
+
+    /* surfaces (elevation = lighter in light mode) */
+    --bg: #DAF1DE; /* solid page colour (use where a gradient is not allowed) */
+    --page-bg: linear-gradient(180deg, #DAF1DE 0%, #8EB69B 100%);
+    --paper: #EEF8F0;
+    --card-bg: #EEF8F0; /* surface-1 */
+    --surface-1: #EEF8F0;
+    --surface-2: #F8FCF9;
+    --surface-3: #FFFFFF;
+    --surface-sunken: #DAF1DE; /* inset wells, hover rows */
+    --card-border: rgba(35, 83, 71, .14);
+    --card-shadow: 0 30px 80px rgba(5, 31, 32, .30);
+    --shadow-1: 0 1px 2px rgba(5, 31, 32, .08), 0 4px 14px rgba(5, 31, 32, .06);
+    --shadow-2: 0 10px 30px rgba(5, 31, 32, .14);
+
+    /* text */
+    --ink: #051F20; /* 15.8:1 on surface-1 */
+    --muted: #3d5a50; /* 7.0:1  */
+    --placeholder: #557462; /* 4.8:1  (was 2.65, failed) */
+
+    /* lines */
+    --line: #b7d3be; /* decorative dividers only */
+    --line-strong: #5f8a72; /* input underline / control borders, 3.6:1 (WCAG 1.4.11) */
+    --focus-glow: rgba(35, 83, 71, .35);
+    --focus-ring: #235347;
+
+    /* status */
+    --ok: #1E7B4F;
+    --ok-soft: color-mix(in srgb, #1E7B4F 14%, var(--surface-1));
+    --warn: #8A5A00;
+    --warn-soft: color-mix(in srgb, #C98A10 18%, var(--surface-1));
+    --err: #b3412f;
+    --err-soft: color-mix(in srgb, #b3412f 12%, var(--surface-1));
+    --info: #2D5F8B;
+    --info-soft: color-mix(in srgb, #2D5F8B 12%, var(--surface-1));
+
+    /* texture layers (paths are relative to this css file; adjust once, here) */
+    --grain: url("textures/grain-light.png");
+    --grain-opacity: .22;
+    --mesh: url("textures/mesh-light-desktop.jpg");
+    --pattern-page: url("textures/pattern-blade-green.svg");
+    --pattern-band: url("textures/pattern-guilloche-mint.svg"); /* sits on the dark-green band */
+    --pattern-dots: url("textures/pattern-dots-green.svg");
+
+    /* motion + geometry */
+    --sweep: .9s;
+    --ease: cubic-bezier(.77, 0, .18, 1);
+    --rake: 12deg;
+
+    /* type */
+    --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --fs-xs: .75rem;
+    --fs-sm: .875rem;
+    --fs-md: 1rem;
+    --fs-lg: 1.25rem;
+    --fs-xl: 1.625rem;
+    --fs-2xl: 2.125rem;
+    --fs-hero: 2.625rem;
+    --lh-tight: 1.15;
+    --lh-body: 1.6;
+
+    /* space (4px base), radius, targets */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+    --r-sm: 8px;
+    --r-md: 14px;
+    --r-lg: 24px;
+    --r-pill: 999px;
+    --tap: 44px; /* minimum touch target */
+
+    /* ---- legacy aliases so the dashboard sheet can adopt tokens without a rewrite ---- */
+    --surface: var(--surface-1);
+    --text: var(--ink);
+    --border: var(--line);
+    --primary-soft: color-mix(in srgb, var(--g-700) 10%, var(--surface-1));
+}
+
+/* ---------- 3. SEMANTIC TOKENS: DARK (Violet Dusk) ---------- */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --primary: #522B5B;
+    --primary-2: #2B124C;
+    --band-glow: rgba(133, 79, 108, .60);
+    --band-edge: rgba(223, 182, 178, .75);
+    --band-outer: 0 0 50px rgba(133, 79, 108, .38);
+    --on-primary: #FBE4D8;
+    --on-primary-muted: #DFB6B2;
+
+    --accent: #DFB6B2;
+    --accent-text: #DFB6B2;
+    --accent-soft: #DFB6B2;
+
+    --btn-bg: linear-gradient(135deg, #DFB6B2, #FBE4D8);
+    --btn-ink: #190019;
+    --btn-shadow: 0 0 26px rgba(223, 182, 178, .40);
+
+    --bg: #190019;
+    --page-bg: radial-gradient(900px 500px at 15% -10%, rgba(133, 79, 108, .38), transparent 60%),
+    radial-gradient(700px 500px at 100% 110%, rgba(82, 43, 91, .45), transparent 60%),
+    #190019;
+    --paper: #1d0a2e;
+    --card-bg: linear-gradient(160deg, #2B124C, #190019);
+    --surface-1: #1d0a2e;
+    --surface-2: #2B124C;
+    --surface-3: #371A51;
+    --surface-sunken: #190019;
+    --card-border: rgba(223, 182, 178, .20);
+    --card-shadow: 0 30px 90px rgba(0, 0, 0, .85), 0 0 60px rgba(133, 79, 108, .25);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .5), 0 4px 14px rgba(0, 0, 0, .35);
+    --shadow-2: 0 14px 40px rgba(0, 0, 0, .6);
+
+    --ink: #FBE4D8; /* 16.3:1 on #190019 */
+    --muted: #b79aae; /* 6.4:1 on #2B124C */
+    --placeholder: #a58aa6; /* 5.3:1 (was 2.78, failed) */
+
+    --line: #432458;
+    --line-strong: #94709a; /* 3.9:1 on #2B124C */
+    --focus-glow: rgba(223, 182, 178, .70);
+    --focus-ring: #DFB6B2;
+
+    --ok: #8fd9b0;
+    --ok-soft: color-mix(in srgb, #8fd9b0 14%, var(--surface-1));
+    --warn: #E8B86D;
+    --warn-soft: color-mix(in srgb, #E8B86D 14%, var(--surface-1));
+    --err: #ff8a9b;
+    --err-soft: color-mix(in srgb, #ff8a9b 14%, var(--surface-1));
+    --info: #9DC4F0;
+    --info-soft: color-mix(in srgb, #9DC4F0 12%, var(--surface-1));
+
+    --grain: url("textures/grain-dark.png");
+    --grain-opacity: .20;
+    --mesh: url("textures/mesh-dark-desktop.jpg");
+    --pattern-page: url("textures/pattern-blade-rose.svg");
+    --pattern-band: url("textures/pattern-guilloche-rose.svg");
+    --pattern-dots: url("textures/pattern-dots-rose.svg");
+
+    --primary-soft: color-mix(in srgb, var(--v-300) 12%, var(--surface-1));
+}
+
+/* phones get the lighter portrait mesh */
+@media (max-width: 700px) {
+    :root {
+        --mesh: url("textures/mesh-light-mobile.jpg");
+    }
+
+    :root[data-theme="dark"] {
+        --mesh: url("textures/mesh-dark-mobile.jpg");
+    }
+}
+
+/* ---------- 4. PAGE BACKGROUND RECIPE (three layers + grain) ---------- */
+html {
+    background: var(--bg);
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: var(--font-body);
+    color: var(--ink);
+    line-height: var(--lh-body);
+    background: var(--pattern-page) center/cover no-repeat, /* layer 3: faint rake lines */ var(--mesh) center/cover no-repeat, /* layer 2: mesh gradient */ var(--page-bg); /* layer 1: fallback gradient */
+    background-attachment: scroll; /* iOS ignores fixed anyway */
+    transition: color .3s;
+}
+
+body::before { /* layer 4: grain */
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--grain);
+    opacity: var(--grain-opacity);
+}
+
+body > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* keep content above grain */
+
+/* ---------- 5. ACCESSIBILITY SWITCHES ---------- */
+:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: .01s !important;
+        animation-duration: .01s !important;
+        transition-delay: 0s !important;
+    }
+}
+
+@media (prefers-contrast: more) {
+    :root {
+        --grain-opacity: 0;
+        --line: var(--line-strong);
+    }
+
+    body {
+        background: var(--page-bg);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    body::before {
+        display: none;
+    }
+}

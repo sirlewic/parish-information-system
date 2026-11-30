@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Choose a password · Parish IS</title></head>
+<body>
+<main class="narrow">
+    <div class="panel">
+        <h2>Choose a password</h2>
+
+        <div th:unless="${valid}">
+            <div class="flash flash--err" role="alert">This link is invalid or has expired.</div>
+            <p class="switch"><a th:href="@{/forgot-password}">Ask for a new link</a></p>
+        </div>
+
+        <form th:if="${valid}" th:action="@{/reset-password}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" name="token" th:value="*{token}">
+            <div class="form-status error" role="alert" th:if="${#fields.hasGlobalErrors()}"
+                 th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+                <label for="password">New password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" autofocus>
+                <span class="msg" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('confirm')} ? 'invalid'">
+                <label for="confirm">Confirm password</label>
+                <input id="confirm" name="confirm" type="password" autocomplete="new-password">
+                <span class="msg" th:if="${#fields.hasErrors('confirm')}" th:errors="*{confirm}"></span>
+            </div>
+            <p class="hint">Use 12 to 64 characters. A few random words make a strong password.</p>
+            <button class="btn btn--block" type="submit">Save password</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

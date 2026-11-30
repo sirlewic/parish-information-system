@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Spending · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('finance')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1 th:text="${id == null} ? 'Record spending' : 'Edit spending'">Spending</h1></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/finance}">&larr; Finance</a></div>
+        </header>
+        <div class="panel">
+            <form th:action="${id == null} ? @{/finance/spending} : @{/finance/spending/{id}(id=${id})}"
+                  th:object="${form}" method="post" novalidate>
+                <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                <div class="dash-two">
+                    <div class="field" th:classappend="${#fields.hasErrors('spendDate')} ? 'invalid'">
+                        <label for="spendDate">Date</label>
+                        <input id="spendDate" type="date" th:field="*{spendDate}">
+                        <span class="msg" th:if="${#fields.hasErrors('spendDate')}" th:errors="*{spendDate}"></span>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('categoryId')} ? 'invalid'">
+                        <label for="categoryId">Category</label>
+                        <select id="categoryId" th:field="*{categoryId}">
+                            <option value="">Choose...</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.categoryName}">
+                                Category
+                            </option>
+                        </select>
+                        <span class="msg" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+                    </div>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('amount')} ? 'invalid'">
+                    <label for="amount">Amount (KES)</label>
+                    <input id="amount" type="number" step="0.01" min="0" inputmode="decimal" th:field="*{amount}">
+                    <span class="msg" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('description')} ? 'invalid'">
+                    <label for="description">What it was for</label>
+                    <input id="description" type="text" th:field="*{description}" maxlength="255">
+                    <span class="msg" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                </div>
+                <div class="dash-two">
+                    <div class="field"><label for="payee">Paid to (optional)</label><input id="payee" type="text"
+                                                                                           th:field="*{payee}"
+                                                                                           maxlength="100"></div>
+                    <div class="field"><label for="voucherRef">Voucher or receipt no. (optional)</label><input
+                            id="voucherRef" type="text" th:field="*{voucherRef}" maxlength="50"></div>
+                </div>
+                <button class="btn btn--sm" type="submit" th:if="${canRecord}">Save</button>
+            </form>
+            <form th:if="${id != null and canRecord}" th:action="@{/finance/spending/{id}/delete(id=${id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this spending record? The deletion is recorded in the activity log.')"
+                  style="margin-top:var(--s-4)">
+                <button class="btn btn--ghost btn--sm" type="submit">Delete this record</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

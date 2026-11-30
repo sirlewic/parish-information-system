@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Service templates · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('services')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div><h1>Service templates</h1>
+                <span class="muted">Save a service as a template from its own page. Starting from one pre-fills everything that repeats.</span>
+            </div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/manage/services}">&larr;
+                Services</a></div>
+        </div>
+
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Template</th>
+                    <th>Kind and time</th>
+                    <th>Readings</th>
+                    <th>Songs</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${templates}">
+                    <td><strong th:text="${t.template.templateName}">Name</strong><br><span class="muted"
+                                                                                            th:text="${t.template.title}">Title</span>
+                    </td>
+                    <td th:text="${t.template.serviceType + ', ' + #temporals.format(t.template.startTime, 'HH:mm')}">
+                        Kind
+                    </td>
+                    <td th:text="${#lists.isEmpty(t.readingLabels)} ? '-' : ${#strings.listJoin(t.readingLabels, ', ')}">
+                        Readings
+                    </td>
+                    <td th:text="${#lists.isEmpty(t.songSlots)} ? '-' : ${#strings.listJoin(t.songSlots, ', ')}">Songs
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn--sm" th:href="@{/manage/services/new(template=${t.template.id})}">Use</a>
+                            <form th:action="@{/manage/services/templates/{id}/delete(id=${t.template.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this template? Services already created from it are not affected.')">
+                                <button class="btn btn--ghost btn--sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(templates)}">
+                    <td colspan="5" class="muted">No templates yet. Open a service and use "Save as template".</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

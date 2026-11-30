@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Run sheet · Parish IS</title></head>
+<body>
+<main class="wrap sheet">
+  <div class="actions no-print">
+    <a class="btn btn--ghost btn--sm" th:href="@{/manage/services/{id}(id=${sheet.service.id})}">&larr; Back</a>
+    <button class="btn btn--sm" type="button" onclick="window.print()">Print</button>
+    <a class="btn btn--ghost btn--sm" th:href="@{/manage/services/{id}/run-sheet.txt(id=${sheet.service.id})}">Download as text</a>
+  </div>
+
+  <span class="eyebrow" th:text="${#temporals.format(sheet.service.serviceDate, 'EEEE d MMMM yyyy') + ' · ' + #temporals.format(sheet.service.startTime, 'HH:mm')}">date</span>
+  <h1 class="display" th:text="${sheet.service.title}">Title</h1>
+  <p th:if="${sheet.service.liturgicalName != null}" th:text="${sheet.service.liturgicalName}">Name</p>
+  <p class="muted no-print" th:if="${sheet.service.status.name() == 'DRAFT'}">This service is still a draft. Details may change.</p>
+
+  <section th:if="${sheet.service.collectOfDay != null}">
+    <h2>Collect of the day</h2>
+    <p style="white-space:pre-line" th:text="${sheet.service.collectOfDay}">Collect</p>
+  </section>
+
+  <section th:if="${!#lists.isEmpty(sheet.readings)}">
+    <h2>Readings</h2>
+    <ul class="list"><li th:each="r : ${sheet.readings}"><span th:text="${r.readingLabel}">Label</span><strong th:text="${r.bookReference}">Ref</strong></li></ul>
+  </section>
+
+  <section th:if="${sheet.sermon != null}">
+    <h2>Sermon</h2>
+    <p><strong th:text="${sheet.sermon.sermonTitle}">Title</strong>
+       <span th:if="${sheet.sermon.preacher != null}" th:text="' · ' + ${sheet.sermon.preacher}"></span></p>
+  </section>
+
+  <section th:if="${!#lists.isEmpty(sheet.songs)}">
+    <h2>Songs</h2>
+    <ul class="list"><li th:each="s : ${sheet.songs}"><span th:text="${s.serviceSlot}">Slot</span>
+      <strong th:text="${s.songTitle} + (${s.hymnNumber != null} ? ' (Hymn ' + ${s.hymnNumber} + ')' : '')">Song</strong></li></ul>
+  </section>
+
+  <section th:if="${!#lists.isEmpty(sheet.notices)}">
+    <h2>Notices</h2>
+    <ul class="list"><li th:each="n : ${sheet.notices}" style="display:block">
+      <strong th:text="${n.title}">Notice</strong>
+      <div th:if="${n.body != null}" style="white-space:pre-line" th:text="${n.body}"></div></li></ul>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Usage: <div th:replace="~{fragments/carousel :: carousel(${notices})}"></div>
+     Shows only the notices that have a picture. Arrows sit inside the picture, the dots on its lower third (carousel.js). -->
+<section class="carousel" data-carousel tabindex="0" aria-roledescription="carousel" aria-label="Parish notices"
+         th:fragment="carousel(list)" th:if="${!#lists.isEmpty(list.?[imagePath != null])}">
+    <div class="car-track">
+        <article class="slide" th:each="n, st : ${list.?[imagePath != null]}" th:classappend="${st.first} ? 'is-active'"
+                 role="group" aria-roledescription="slide" th:attr="aria-label=${st.count + ' of ' + st.size}">
+            <img class="slide-bg" th:src="@{/files/notices/{id}(id=${n.id})}" alt="" aria-hidden="true" loading="lazy">
+            <img class="slide-img" th:src="@{/files/notices/{id}(id=${n.id})}" th:alt="${n.title}"
+                 th:attr="loading=(${st.first} ? 'eager' : 'lazy')">
+            <a class="slide-cap" th:href="@{/notices} + '#n' + ${n.id}" th:text="${n.title}">Notice title</a>
+        </article>
+    </div>
+    <button class="car-btn car-prev" type="button" aria-label="Previous notice">
+        <svg class="ico">
+            <use href="#i-chev-l"/>
+        </svg>
+    </button>
+    <button class="car-btn car-next" type="button" aria-label="Next notice">
+        <svg class="ico">
+            <use href="#i-chev-r"/>
+        </svg>
+    </button>
+    <div class="car-dots" role="group" aria-label="Choose a notice"></div>
+</section>
+</body>
+</html>

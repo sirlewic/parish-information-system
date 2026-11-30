@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Certificates · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('certificates')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Certificates</h1>
+                <p class="muted">Create a certificate from a record (Records page). The Vicar authorises, it is printed,
+                    signed on paper, and the signed copy is uploaded.</p></div>
+            <div class="dash-actions">
+                <a class="btn btn--ghost btn--sm" th:href="@{/certificates/templates}">Templates</a>
+                <a class="btn btn--ghost btn--sm" th:href="@{/certificates/periods}">Periods</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="toolbar">
+            <a class="btn btn--sm" th:classappend="${status != null} ? 'btn--ghost'" th:href="@{/certificates}">All</a>
+            <a class="btn btn--sm" th:each="s : ${statuses}" th:classappend="${status != s} ? 'btn--ghost'"
+               th:href="@{/certificates(status=${s})}"
+               th:text="${#strings.capitalize(s.name().toLowerCase())}">Status</a>
+        </div>
+
+        <div class="panel table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Number</th>
+                    <th>For</th>
+                    <th>Type</th>
+                    <th>Period</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${rows}">
+                    <td th:text="${r.number}">BAP-2026-0001</td>
+                    <td><strong th:text="${r.name}">Name</strong><br><span class="muted"
+                                                                           th:text="'Register ' + ${r.registerNo}">reg</span>
+                    </td>
+                    <td th:text="${#strings.capitalize(r.type.name().toLowerCase())}">Baptism</td>
+                    <td th:text="${r.period}">period</td>
+                    <td><span class="badge"
+                              th:classappend="${r.status.name() == 'ISSUED'} ? 'badge--ok' : (${r.status.name() == 'PENDING'} ? 'badge--warn' : '')"
+                              th:text="${#strings.capitalize(r.status.name().toLowerCase())}">Pending</span></td>
+                    <td><a class="btn btn--ghost btn--sm" th:href="@{/certificates/{id}(id=${r.id})}">Open</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rows)}">
+                    <td colspan="6" class="muted">No certificates here yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

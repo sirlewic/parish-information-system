@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title th:text="${mode == 'signup'} ? 'Create account · Parish IS' : 'Sign in · Parish IS'">Sign in · Parish
+    IS</title></head>
+<body>
+<!--
+  One card, two forms. The blade slides between them when data-mode changes (static/js/auth.js).
+  The server picks the starting side: /login opens sign-in, /register opens sign-up (also after a sign-up error).
+-->
+<main class="auth-stage">
+    <section class="auth-card" id="auth" th:attr="data-mode=${mode}">
+        <div class="auth-band" aria-hidden="true"></div>
+
+        <div class="auth-hero">
+            <small>Parish IS</small>
+            <h3 class="for-signin">Welcome <em>back.</em></h3>
+            <h3 class="for-signup">Start the <em>first page.</em></h3>
+        </div>
+        <div class="auth-welcome auth-welcome--signin">
+            <small>Parish IS</small>
+            <h3>Welcome <em>back.</em></h3>
+            <p>Services, sermon notes and parish records, exactly where you left them.</p>
+        </div>
+        <div class="auth-welcome auth-welcome--signup">
+            <small>Parish IS</small>
+            <h3>Keep your <em>notes close.</em></h3>
+            <p>Follow the readings and sermons, and suggest what the notes may be missing.</p>
+        </div>
+
+        <!-- SIGN IN -->
+        <form class="auth-pane auth-pane--signin" th:action="@{/login}" method="post" novalidate>
+            <h2>Sign in</h2>
+            <div class="form-status error" role="alert" th:if="${param.error}">
+                Invalid email or password. Please check them and try again.
+            </div>
+            <div class="form-status ok" role="status" th:if="${param.logout}">You have been signed out.</div>
+            <div class="form-status ok" role="status" th:if="${param.registered}">Account created. You can sign in now.
+                The Secretary will verify your membership.
+            </div>
+            <div class="form-status ok" role="status" th:if="${param.reset}">Password saved. Sign in with it.</div>
+
+            <div class="field">
+                <label for="si-email">Email</label>
+                <input id="si-email" name="email" type="email" autocomplete="username" required
+                       placeholder="you@parish.org">
+            </div>
+            <div class="field">
+                <label for="si-pass">Password</label>
+                <div class="control">
+                    <input id="si-pass" name="password" type="password" autocomplete="current-password" required>
+                    <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="row"><span></span><a th:href="@{/forgot-password}">Forgot password?</a></div>
+            <button class="btn btn--block" type="submit">Sign in</button>
+            <p class="switch">New to Parish IS?
+                <button type="button" data-go="signup">Create an account</button>
+            </p>
+            <p class="hint">Staff accounts are created by the Secretary. <a th:href="@{/services}">View services without
+                signing in</a></p>
+        </form>
+
+        <!-- SIGN UP (congregants) -->
+        <form class="auth-pane auth-pane--signup" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+            <h2>Create account</h2>
+            <div class="form-status error" role="alert" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+            <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'invalid'">
+                <label for="su-name">Full name</label>
+                <input id="su-name" th:field="*{fullName}" type="text" autocomplete="name" maxlength="100">
+                <span class="msg" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'invalid'">
+                <label for="su-email">Email address</label>
+                <input id="su-email" th:field="*{email}" type="email" autocomplete="email" maxlength="100">
+                <span class="msg" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+                <label for="su-pass">Password</label>
+                <div class="control">
+                    <input id="su-pass" name="password" type="password" autocomplete="new-password">
+                    <button type="button" class="eye" aria-label="Show password" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="2">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="pw-meter" id="pw-meter" aria-hidden="true"><span></span></div>
+                <ul class="pw-rules" id="pw-rules" aria-live="polite">
+                    <li data-rule="len">At least 12 characters</li>
+                    <li data-rule="upper">A capital letter</li>
+                    <li data-rule="lower">A small letter</li>
+                    <li data-rule="digit">A number</li>
+                    <li data-rule="plain">No 1234 / aaaa runs, common words, or your name or email</li>
+                </ul>
+                <span class="msg" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('confirm')} ? 'invalid'">
+                <label for="su-confirm">Confirm password</label>
+                <input id="su-confirm" name="confirm" type="password" autocomplete="new-password">
+                <span class="msg" th:if="${#fields.hasErrors('confirm')}" th:errors="*{confirm}"></span>
+            </div>
+            <button class="btn btn--block" type="submit">Create account</button>
+            <p class="switch">Already registered?
+                <button type="button" data-go="signin">Sign in</button>
+            </p>
+            <p class="hint">The Secretary verifies members, which unlocks members-only notices and sermon
+                suggestions.</p>
+        </form>
+    </section>
+    <script th:src="@{/js/auth.js}"></script>
+</main>
+</body>
+</html>

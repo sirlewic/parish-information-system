@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Services · Parish IS</title></head>
+<body>
+<main>
+    <header th:replace="~{fragments/shell :: publicbar}"></header>
+    <div class="wrap">
+        <h1 class="display">Services</h1>
+
+        <form class="toolbar panel" th:action="@{/services}" method="get">
+            <div class="field" style="margin:0;flex:2;min-width:200px">
+                <label for="q">Search title or Sunday</label>
+                <input id="q" name="q" type="search" th:value="${q}" maxlength="60">
+            </div>
+            <div class="field" style="margin:0;flex:1;min-width:150px">
+                <label for="type">Kind</label>
+                <select id="type" name="type">
+                    <option value="">All</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t}" th:selected="${t == type}">Type
+                    </option>
+                </select>
+            </div>
+            <div class="field" style="margin:0;flex:1;min-width:110px">
+                <label for="year">Year</label>
+                <select id="year" name="year">
+                    <option value="0">All</option>
+                    <option th:each="y : ${years}" th:value="${y}" th:text="${y}" th:selected="${y == year}">Year
+                    </option>
+                </select>
+            </div>
+            <button class="btn btn--sm" type="submit">Filter</button>
+        </form>
+
+        <ul class="card-list">
+            <li th:each="s : ${page.content}" class="svc-card">
+                <a th:href="@{/services/{id}(id=${s.id})}">
+                    <span class="eyebrow"
+                          th:text="${#temporals.format(s.serviceDate, 'EEEE d MMMM yyyy') + ' · ' + #temporals.format(s.startTime, 'HH:mm')}">date</span>
+                    <strong th:text="${s.title}">Title</strong>
+                    <span class="muted" th:if="${s.liturgicalName != null}" th:text="${s.liturgicalName}">Name</span>
+                    <span class="pill" th:text="${s.serviceType}">Type</span>
+                </a>
+            </li>
+        </ul>
+        <p class="muted" th:if="${page.empty}">No services match.</p>
+
+        <div class="actions" th:if="${page.totalPages > 1}">
+            <a class="btn btn--ghost btn--sm" th:if="${page.hasPrevious()}"
+               th:href="@{/services(q=${q},type=${type},year=${year},page=${page.number - 1})}">Newer</a>
+            <span class="muted" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages}"></span>
+            <a class="btn btn--ghost btn--sm" th:if="${page.hasNext()}"
+               th:href="@{/services(q=${q},type=${type},year=${year},page=${page.number + 1})}">Older</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Baptism record · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('records')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1 th:text="${id == null} ? 'Add baptism' : 'Baptism record'">Baptism</h1></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/records}">&larr; Records</a></div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel">
+            <form th:action="${id == null} ? @{/records/baptisms} : @{/records/baptisms/{id}(id=${id})}"
+                  th:object="${form}" method="post" novalidate>
+                <fieldset th:disabled="${!canRecord}" style="border:0;padding:0;margin:0">
+                    <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                    <div class="dash-two">
+                        <div class="field" th:classappend="${#fields.hasErrors('registerNo')} ? 'invalid'"><label
+                                for="registerNo">Register number</label>
+                            <input id="registerNo" th:field="*{registerNo}" maxlength="30"><span class="msg"
+                                                                                                 th:if="${#fields.hasErrors('registerNo')}"
+                                                                                                 th:errors="*{registerNo}"></span>
+                        </div>
+                        <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'invalid'"><label
+                                for="fullName">Full name</label>
+                            <input id="fullName" th:field="*{fullName}" maxlength="120"><span class="msg"
+                                                                                              th:if="${#fields.hasErrors('fullName')}"
+                                                                                              th:errors="*{fullName}"></span>
+                        </div>
+                    </div>
+                    <div class="dash-two">
+                        <div class="field" th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'invalid'"><label
+                                for="dateOfBirth">Date of birth</label>
+                            <input id="dateOfBirth" type="date" th:field="*{dateOfBirth}"><span class="msg"
+                                                                                                th:if="${#fields.hasErrors('dateOfBirth')}"
+                                                                                                th:errors="*{dateOfBirth}"></span>
+                        </div>
+                        <div class="field" th:classappend="${#fields.hasErrors('baptismDate')} ? 'invalid'"><label
+                                for="baptismDate">Baptism date</label>
+                            <input id="baptismDate" type="date" th:field="*{baptismDate}"><span class="msg"
+                                                                                                th:if="${#fields.hasErrors('baptismDate')}"
+                                                                                                th:errors="*{baptismDate}"></span>
+                        </div>
+                    </div>
+                    <div class="dash-two">
+                        <div class="field"><label for="fatherName">Father's name</label><input id="fatherName"
+                                                                                               th:field="*{fatherName}"
+                                                                                               maxlength="100"></div>
+                        <div class="field"><label for="motherName">Mother's name</label><input id="motherName"
+                                                                                               th:field="*{motherName}"
+                                                                                               maxlength="100"></div>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('officiatingMinister')} ? 'invalid'"><label
+                            for="officiatingMinister">Officiating minister</label>
+                        <input id="officiatingMinister" th:field="*{officiatingMinister}" maxlength="100"><span
+                                class="msg" th:if="${#fields.hasErrors('officiatingMinister')}"
+                                th:errors="*{officiatingMinister}"></span></div>
+
+                    <h3 class="sub">Godparents and sponsors</h3>
+                    <p class="muted">Tick "eligible" once you have confirmed the person may act as a godparent. Only
+                        eligible people are printed on the certificate. Leave unused rows empty.</p>
+                    <div class="toolbar" th:each="s, st : *{sponsors}">
+                        <div class="field" style="margin:0;flex:2;min-width:200px"><label th:for="'sp' + ${st.index}">Name</label>
+                            <input th:id="'sp' + ${st.index}" th:field="*{sponsors[__${st.index}__].fullName}"
+                                   maxlength="120"></div>
+                        <div class="field" style="margin:0;flex:1;min-width:140px"><label th:for="'sr' + ${st.index}">Role</label>
+                            <select th:id="'sr' + ${st.index}" th:field="*{sponsors[__${st.index}__].role}">
+                                <option value="GODPARENT">Godparent</option>
+                                <option value="ADULT_SPONSOR">Adult sponsor</option>
+                            </select></div>
+                        <label class="check"><input type="checkbox"
+                                                    th:field="*{sponsors[__${st.index}__].eligibilityConfirmed}">
+                            Eligible</label>
+                    </div>
+                </fieldset>
+                <button class="btn btn--sm" type="submit" th:if="${canRecord}">Save record</button>
+            </form>
+        </div>
+
+        <div class="panel" th:if="${id != null}">
+            <h2>Certificate</h2>
+            <p class="muted" th:if="${hasCertificate}">A certificate already exists for this baptism. <a
+                    th:href="@{/certificates}">See certificates</a>.</p>
+            <form th:if="${!hasCertificate and canRecord}" th:action="@{/records/baptisms/{id}/certificate(id=${id})}"
+                  method="post">
+                <p class="muted">Needs an open baptism issuance period (see Certificates, then Periods).</p>
+                <button class="btn btn--sm" type="submit">Create certificate</button>
+            </form>
+            <form th:if="${!hasCertificate and canRecord}" th:action="@{/records/baptisms/{id}/delete(id=${id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this record? The deletion is recorded in the activity log.')"
+                  style="margin-top:var(--s-4)">
+                <button class="btn btn--ghost btn--sm" type="submit">Delete this record</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

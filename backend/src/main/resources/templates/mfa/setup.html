@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Set up two-step verification · Parish IS</title></head>
+<body>
+<main class="auth-stage">
+    <section class="panel" style="width:min(480px,calc(100% - 2rem))">
+        <h2>Set up two-step verification</h2>
+        <p class="muted" th:if="${required}">Your role requires this before you can use the system.</p>
+        <ol>
+            <li>Install an authenticator app (Google Authenticator, Microsoft Authenticator, Authy or similar).</li>
+            <li>Scan this code, or choose "enter a setup key" and type the key below.</li>
+        </ol>
+        <div style="display:flex;justify-content:center;margin:var(--s-4) 0" th:utext="${qr}"></div>
+        <p class="muted" style="text-align:center">Setup key: <code th:text="${secret}">ABCD EFGH</code></p>
+        <p class="hint">Keep this page private; the key is the same as the QR code.</p>
+        <div class="form-status error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <form th:action="@{/mfa/setup}" method="post" novalidate>
+            <div class="field">
+                <label for="code">3. Enter the 6-digit code your app now shows</label>
+                <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8"
+                       autofocus required>
+            </div>
+            <button class="btn btn--block" type="submit">Turn on</button>
+        </form>
+        <form th:action="@{/logout}" method="post" style="margin-top:var(--s-3)">
+            <button class="btn btn--ghost btn--sm" type="submit">Sign out</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Profile · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('profile')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div>
+                <h1>Profile</h1>
+                <span class="muted" th:text="${me.email}">email</span>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="dash-two">
+            <div class="panel" th:if="${me.role.name() == 'VICAR' or me.role.name() == 'CURATE'}">
+                <h2>Away status</h2>
+                <p class="muted">While you are away, service entries can be handled by the next person in line (Vicar,
+                    then Curate, then Secretary).</p>
+                <p>You are currently <span class="badge" th:classappend="${me.away} ? 'badge--warn' : 'badge--ok'"
+                                           th:text="${me.away} ? 'Away' : 'In office'">In office</span></p>
+                <form th:action="@{/profile/away}" method="post">
+                    <input type="hidden" name="value" th:value="${!me.away}">
+                    <button class="btn btn--sm" type="submit" th:text="${me.away} ? 'I am back' : 'Mark me away'">Mark
+                        me away
+                    </button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Two-step verification</h2>
+                <p>Status:
+                    <span class="badge badge--ok" th:if="${me.mfaEnabled}">On</span>
+                    <span class="badge badge--warn" th:unless="${me.mfaEnabled}">Off</span>
+                </p>
+                <p class="muted" th:if="${mfaRequired}">Required for your role.</p>
+
+                <div th:unless="${me.mfaEnabled}">
+                    <p class="muted">Adds a 6-digit code from an authenticator app after your password.</p>
+                    <a class="btn btn--sm" th:href="@{/mfa/setup}">Set up</a>
+                </div>
+
+                <div th:if="${me.mfaEnabled}">
+                    <p class="muted"><span th:text="${codesLeft}">10</span> recovery codes left.</p>
+                    <form th:action="@{/profile/mfa/codes}" method="post" novalidate>
+                        <div class="field">
+                            <label for="rc-code">Current code, to get new recovery codes</label>
+                            <input id="rc-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                                   maxlength="12" required>
+                        </div>
+                        <button class="btn btn--ghost btn--sm" type="submit">New recovery codes</button>
+                    </form>
+                    <form th:unless="${mfaRequired}" th:action="@{/profile/mfa/disable}" method="post" novalidate
+                          style="margin-top:var(--s-4)">
+                        <div class="field"><label for="off-pass">Password</label>
+                            <input id="off-pass" name="password" type="password" autocomplete="current-password"
+                                   required></div>
+                        <div class="field"><label for="off-code">Current code</label>
+                            <input id="off-code" name="code" type="text" inputmode="numeric"
+                                   autocomplete="one-time-code" maxlength="12" required></div>
+                        <button class="btn btn--ghost btn--sm" type="submit">Turn off</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Change password</h2>
+                <form th:action="@{/profile/password}" th:object="${form}" method="post" novalidate>
+                    <div class="form-status error" role="alert" th:if="${#fields.hasGlobalErrors()}"
+                         th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                    <div class="field">
+                        <label for="current">Current password</label>
+                        <input id="current" name="current" type="password" autocomplete="current-password">
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+                        <label for="password">New password</label>
+                        <input id="password" name="password" type="password" autocomplete="new-password">
+                        <span class="msg" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('confirm')} ? 'invalid'">
+                        <label for="confirm">Confirm new password</label>
+                        <input id="confirm" name="confirm" type="password" autocomplete="new-password">
+                        <span class="msg" th:if="${#fields.hasErrors('confirm')}" th:errors="*{confirm}"></span>
+                    </div>
+                    <p class="hint">Use 12 to 64 characters.</p>
+                    <button class="btn btn--sm" type="submit">Change password</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

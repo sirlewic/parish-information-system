@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title th:text="${svc.title} + ' · Parish IS'">Service · Parish IS</title></head>
+<body>
+<main>
+    <header th:replace="~{fragments/shell :: publicbar}"></header>
+    <div class="wrap">
+        <p><a th:href="@{/services}">&larr; All services</a></p>
+        <span class="eyebrow"
+              th:text="${#temporals.format(svc.serviceDate, 'EEEE d MMMM yyyy') + ' · ' + #temporals.format(svc.startTime, 'HH:mm')}">date</span>
+        <h1 class="display" th:text="${svc.title}">Title</h1>
+        <p class="muted" th:if="${svc.liturgicalName != null}" th:text="${svc.liturgicalName}">Liturgical name</p>
+
+        <div class="panel" th:if="${sermon == null and !#lists.isEmpty(readings)}">
+            <h2>Readings</h2>
+            <ul class="list">
+                <li th:each="r : ${readings}"><span class="muted" th:text="${r.readingLabel}">Label</span><strong
+                        th:text="${r.bookReference}">Ref</strong></li>
+            </ul>
+        </div>
+
+        <div class="panel" th:if="${svc.collectOfDay != null}">
+            <h2>Collect of the day</h2>
+            <p style="white-space:pre-line" th:text="${svc.collectOfDay}">Collect</p>
+        </div>
+
+        <div th:replace="~{fragments/sermon :: sermon}"></div>
+
+        <div class="panel" th:if="${!#lists.isEmpty(songs)}">
+            <h2>Songs</h2>
+            <ul class="list">
+                <li th:each="s : ${songs}">
+                    <span class="muted" th:text="${s.serviceSlot}">Slot</span>
+                    <strong th:text="${s.songTitle} + (${s.hymnNumber != null} ? ' (Hymn ' + ${s.hymnNumber} + ')' : '')">Song</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</main>
+</body>
+</html>

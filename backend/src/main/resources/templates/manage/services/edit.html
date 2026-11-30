@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Service · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('services')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div>
+                <h1 th:text="${svc == null} ? 'New service' : ${svc.title}">Service</h1>
+                <span class="badge badge--ok"
+                      th:if="${svc != null and svc.status.name() == 'PUBLISHED'}">Published</span>
+                <span class="badge badge--warn" th:if="${svc != null and svc.status.name() == 'DRAFT'}">Draft</span>
+            </div>
+            <div class="dash-actions" th:if="${svc != null}">
+                <a class="btn btn--ghost btn--sm" th:if="${canSermon}"
+                   th:href="@{/manage/services/{id}/sermon(id=${svc.id})}">Sermon notes</a>
+                <a class="btn btn--ghost btn--sm" th:if="${canRunSheet}"
+                   th:href="@{/manage/services/{id}/run-sheet(id=${svc.id})}">Run sheet</a>
+                <form th:if="${canPublish}" th:action="@{/manage/services/{id}/published(id=${svc.id})}" method="post">
+                    <input type="hidden" name="value" th:value="${svc.status.name() == 'DRAFT'}">
+                    <button class="btn btn--sm" type="submit"
+                            th:text="${svc.status.name() == 'DRAFT'} ? 'Publish' : 'Unpublish'">Publish
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/shell :: flash}"></div>
+        <div class="flash flash--warn" th:if="${svc != null and locked}">
+            Editing closed 7 days after the service, so this page is read-only.
+            <form th:if="${canReopen}" th:action="@{/manage/services/{id}/reopen(id=${svc.id})}" method="post"
+                  style="display:inline;margin-left:var(--s-3)">
+                <button class="btn btn--ghost btn--sm" type="submit">Reopen for 7 days</button>
+            </form>
+        </div>
+        <div class="flash flash--ok" th:if="${svc != null and svc.runSheetTakenAt != null}"
+             th:text="'Run sheet taken by ' + ${takenBy} + ' on ' + ${#temporals.format(svc.runSheetTakenAt, 'd MMM yyyy, HH:mm')}">
+            Run sheet taken
+        </div>
+        <div class="flash flash--warn" th:if="${svc != null and !locked and !canDefine}"> You can add songs here. The
+            service details and readings are set by the Vicar, Curate or Secretary.
+        </div>
+        <div class="flash flash--warn" th:if="${svc != null and canDefine and !canPublish}">
+            You can edit this service, but publishing is done by the Vicar (or the Curate or Secretary while the Vicar
+            is away).
+        </div>
+
+        <!-- ===== start from a template (new services only) ===== -->
+        <div class="panel" th:if="${svc == null and !#lists.isEmpty(templateChoices)}">
+            <h2>Start from a template</h2>
+            <p class="muted">Pick one to pre-fill the kind, time, title and the reading and song slots. Then enter only
+                what differs this time.</p>
+            <div class="row-actions">
+                <a class="btn btn--ghost btn--sm" th:each="t : ${templateChoices}"
+                   th:href="@{/manage/services/new(template=${t.id})}" th:text="${t.templateName}">Template</a>
+                <a class="btn btn--ghost btn--sm" th:href="@{/manage/services/new}">Blank</a>
+            </div>
+        </div>
+
+        <!-- ===== details (+ template rows when creating) ===== -->
+        <div class="panel">
+            <h2>Details</h2>
+            <form th:action="${svc == null} ? @{/manage/services} : @{/manage/services/{id}(id=${svc.id})}"
+                  th:object="${form}" method="post" novalidate>
+                <fieldset th:disabled="${!canDefine}" style="border:0;padding:0;margin:0">
+                    <div class="dash-two">
+                        <div class="field" th:classappend="${#fields.hasErrors('serviceDate')} ? 'invalid'">
+                            <label for="serviceDate">Date</label>
+                            <input id="serviceDate" type="date" th:field="*{serviceDate}">
+                            <span class="msg" th:if="${#fields.hasErrors('serviceDate')}"
+                                  th:errors="*{serviceDate}"></span>
+                        </div>
+                        <div class="field" th:classappend="${#fields.hasErrors('startTime')} ? 'invalid'">
+                            <label for="startTime">Start time</label>
+                            <input id="startTime" type="time" th:field="*{startTime}">
+                            <span class="msg" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></span>
+                        </div>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('serviceType')} ? 'invalid'">
+                        <label for="serviceType">Kind of service</label>
+                        <input id="serviceType" list="types" th:field="*{serviceType}" maxlength="50"
+                               autocomplete="off">
+                        <datalist id="types">
+                            <option value="Sunday Service"></option>
+                            <option value="Holy Communion"></option>
+                            <option value="Midweek Service"></option>
+                            <option value="Special Service"></option>
+                            <option value="Wedding"></option>
+                            <option value="Funeral"></option>
+                        </datalist>
+                        <span class="msg" th:if="${#fields.hasErrors('serviceType')}" th:errors="*{serviceType}"></span>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'invalid'">
+                        <label for="title">Title</label>
+                        <input id="title" type="text" th:field="*{title}" maxlength="150">
+                        <span class="msg" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                    </div>
+                    <div class="field">
+                        <label for="liturgicalName">Church calendar name (e.g. Third Sunday of Advent)</label>
+                        <input id="liturgicalName" type="text" th:field="*{liturgicalName}" maxlength="100">
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('collectOfDay')} ? 'invalid'">
+                        <label for="collectOfDay">Collect of the day (sala ya siku)</label>
+                        <textarea id="collectOfDay" rows="4" th:field="*{collectOfDay}" maxlength="4000"></textarea>
+                        <span class="msg" th:if="${#fields.hasErrors('collectOfDay')}"
+                              th:errors="*{collectOfDay}"></span>
+                    </div>
+
+                    <!-- template rows: only present when the service is started from a template -->
+                    <div th:if="${svc == null and !#lists.isEmpty(form.readingRows)}">
+                        <h3 class="sub">Readings</h3>
+                        <p class="muted">Leave a passage empty to skip it.</p>
+                        <div class="toolbar" th:each="row, st : *{readingRows}">
+                            <input type="hidden" th:field="*{readingRows[__${st.index}__].label}">
+                            <div class="field" style="margin:0;flex:1;min-width:140px">
+                                <label th:text="*{readingRows[__${st.index}__].label}">Label</label>
+                                <input type="text" th:field="*{readingRows[__${st.index}__].passage}" maxlength="100"
+                                       placeholder="Isaiah 40:1-11">
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${svc == null and !#lists.isEmpty(form.songRows)}">
+                        <h3 class="sub">Songs</h3>
+                        <p class="muted">Leave a title empty to skip it.</p>
+                        <div class="toolbar" th:each="row, st : *{songRows}">
+                            <input type="hidden" th:field="*{songRows[__${st.index}__].slot}">
+                            <div class="field" style="margin:0;flex:2;min-width:180px">
+                                <label th:text="*{songRows[__${st.index}__].slot}">Slot</label>
+                                <input type="text" th:field="*{songRows[__${st.index}__].title}" maxlength="150">
+                            </div>
+                            <div class="field" style="margin:0;flex:1;min-width:90px">
+                                <label>Hymn no.</label>
+                                <input type="text" th:field="*{songRows[__${st.index}__].hymn}" maxlength="20">
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                <button class="btn btn--sm" type="submit" th:if="${canDefine}"
+                        th:text="${svc == null} ? 'Save as draft' : 'Save details'">Save
+                </button>
+            </form>
+        </div>
+
+        <!-- ===== readings ===== -->
+        <div class="panel" id="readings" th:if="${svc != null}">
+            <h2>Readings</h2>
+            <ul class="list">
+                <li th:each="r : ${readings}">
+                    <div><span class="muted" th:text="${r.readingLabel}">Label</span><br><strong
+                            th:text="${r.bookReference}">Ref</strong></div>
+                    <div class="row-actions" th:if="${canDefine}">
+                        <form th:action="@{/manage/services/readings/{rid}/move(rid=${r.id})}" method="post"><input
+                                type="hidden" name="dir" value="up">
+                            <button class="btn btn--ghost btn--sm" type="submit" aria-label="Move up">&uarr;</button>
+                        </form>
+                        <form th:action="@{/manage/services/readings/{rid}/move(rid=${r.id})}" method="post"><input
+                                type="hidden" name="dir" value="down">
+                            <button class="btn btn--ghost btn--sm" type="submit" aria-label="Move down">&darr;</button>
+                        </form>
+                        <form th:action="@{/manage/services/readings/{rid}/delete(rid=${r.id})}" method="post">
+                            <button class="btn btn--ghost btn--sm" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </li>
+                <li th:if="${#lists.isEmpty(readings)}"><span class="muted">No readings yet.</span></li>
+            </ul>
+            <form th:if="${canDefine}" class="toolbar" th:action="@{/manage/services/{id}/readings(id=${svc.id})}"
+                  th:object="${readingForm}" method="post">
+                <div class="field" style="margin:0;flex:1;min-width:150px">
+                    <label for="readingLabel">Label</label>
+                    <input id="readingLabel" list="labels" th:field="*{readingLabel}" maxlength="30" autocomplete="off">
+                    <datalist id="labels">
+                        <option value="First Reading"></option>
+                        <option value="Psalm"></option>
+                        <option value="Second Reading"></option>
+                        <option value="Gospel"></option>
+                    </datalist>
+                </div>
+                <div class="field" style="margin:0;flex:2;min-width:200px">
+                    <label for="bookReference">Passage</label>
+                    <input id="bookReference" th:field="*{bookReference}" maxlength="100" placeholder="Isaiah 40:1-11">
+                </div>
+                <button class="btn btn--sm" type="submit">Add reading</button>
+            </form>
+        </div>
+
+        <!-- ===== songs ===== -->
+        <div class="panel" id="songs" th:if="${svc != null}">
+            <h2>Songs</h2>
+            <p class="muted">Titles and hymn numbers only. Lyrics are not stored here.</p>
+            <ul class="list">
+                <li th:each="s : ${songs}">
+                    <div><span class="muted" th:text="${s.serviceSlot}">Slot</span><br>
+                        <strong th:text="${s.songTitle} + (${s.hymnNumber != null} ? ' (Hymn ' + ${s.hymnNumber} + ')' : '')">Song</strong>
+                    </div>
+                    <div class="row-actions" th:if="${canSongs}">
+                        <form th:action="@{/manage/services/songs/{sid}/move(sid=${s.id})}" method="post"><input
+                                type="hidden" name="dir" value="up">
+                            <button class="btn btn--ghost btn--sm" type="submit" aria-label="Move up">&uarr;</button>
+                        </form>
+                        <form th:action="@{/manage/services/songs/{sid}/move(sid=${s.id})}" method="post"><input
+                                type="hidden" name="dir" value="down">
+                            <button class="btn btn--ghost btn--sm" type="submit" aria-label="Move down">&darr;</button>
+                        </form>
+                        <form th:action="@{/manage/services/songs/{sid}/delete(sid=${s.id})}" method="post">
+                            <button class="btn btn--ghost btn--sm" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </li>
+                <li th:if="${#lists.isEmpty(songs)}"><span class="muted">No songs yet.</span></li>
+            </ul>
+            <form th:if="${canSongs}" class="toolbar" th:action="@{/manage/services/{id}/songs(id=${svc.id})}"
+                  th:object="${songForm}" method="post">
+                <div class="field" style="margin:0;flex:2;min-width:180px">
+                    <label for="songTitle">Song title</label>
+                    <input id="songTitle" th:field="*{songTitle}" maxlength="150">
+                </div>
+                <div class="field" style="margin:0;flex:1;min-width:100px">
+                    <label for="hymnNumber">Hymn no.</label>
+                    <input id="hymnNumber" th:field="*{hymnNumber}" maxlength="20">
+                </div>
+                <div class="field" style="margin:0;flex:1;min-width:150px">
+                    <label for="serviceSlot">Sung at</label>
+                    <input id="serviceSlot" list="slots" th:field="*{serviceSlot}" maxlength="50" autocomplete="off">
+                    <datalist id="slots">
+                        <option value="Entrance"></option>
+                        <option value="Before the Gospel"></option>
+                        <option value="Offertory"></option>
+                        <option value="Communion"></option>
+                        <option value="Recessional"></option>
+                    </datalist>
+                </div>
+                <button class="btn btn--sm" type="submit">Add song</button>
+            </form>
+        </div>
+
+        <!-- ===== save as template ===== -->
+        <div class="panel" th:if="${svc != null and canDefine}">
+            <h2>Reuse this service</h2>
+            <p class="muted">Save its shape (kind, time, title, and the labels of its readings and song slots) as a
+                template. Passages, songs, date and collect are not saved.</p>
+            <form class="toolbar" th:action="@{/manage/services/{id}/save-template(id=${svc.id})}"
+                  th:object="${templateName}" method="post">
+                <div class="field" style="margin:0;flex:1;min-width:220px">
+                    <label for="tplName">Template name</label>
+                    <input id="tplName" th:field="*{name}" maxlength="100" placeholder="Sunday morning service">
+                </div>
+                <button class="btn btn--ghost btn--sm" type="submit">Save as template</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

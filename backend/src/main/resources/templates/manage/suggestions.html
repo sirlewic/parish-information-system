@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Sermon suggestions · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('suggestions')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Sermon suggestions</h1>
+                <p class="muted">Approve a suggestion and it appears under the sermon. Reject it and it is never shown.
+                    The person's name is public only as first name and last initial.</p></div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel">
+            <h2>Waiting for review</h2>
+            <ul class="list">
+                <li th:each="i : ${items}">
+                    <div>
+                        <strong th:text="${i.sermonTitle}">Sermon</strong>
+                        <span class="muted" th:text="${i.sermonDate} + ' · from ' + ${i.author}">meta</span>
+                        <p style="margin:var(--s-2) 0 0;white-space:pre-line" th:text="${i.text}">Text</p>
+                        <span class="muted" th:if="${!i.latest}">This is no longer the latest sermon, but you can still approve it.</span>
+                    </div>
+                    <div class="row-actions">
+                        <form th:action="@{/manage/suggestions/{id}/approve(id=${i.id})}" method="post">
+                            <button class="btn btn--sm" type="submit">Approve</button>
+                        </form>
+                        <form th:action="@{/manage/suggestions/{id}/reject(id=${i.id})}" method="post">
+                            <button class="btn btn--ghost btn--sm" type="submit">Reject</button>
+                        </form>
+                    </div>
+                </li>
+                <li th:if="${#lists.isEmpty(items)}"><span class="muted">Nothing waiting. You are all caught up.</span>
+                </li>
+            </ul>
+        </div>
+    </section>
+</main>
+</body>
+</html>

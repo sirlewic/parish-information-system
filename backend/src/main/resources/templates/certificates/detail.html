@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Certificate · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('certificates')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1 th:text="${d.c.certificateNo}">BAP-2026-0001</h1>
+                <p class="muted"
+                   th:text="${d.name} + ' · ' + ${#strings.capitalize(d.c.certificateType.name().toLowerCase())}">
+                    Name</p></div>
+            <div class="dash-actions">
+                <span class="badge"
+                      th:classappend="${d.c.status.name() == 'ISSUED'} ? 'badge--ok' : (${d.c.status.name() == 'PENDING'} ? 'badge--warn' : '')"
+                      th:text="${#strings.capitalize(d.c.status.name().toLowerCase())}">Status</span>
+                <a class="btn btn--ghost btn--sm" th:href="@{/certificates}">&larr; Certificates</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel">
+            <h2>Details</h2>
+            <ul class="list">
+                <li><span class="muted">Register number</span><strong th:text="${d.registerNo}">no</strong></li>
+                <li th:each="f : ${d.facts}"><span class="muted" th:text="${f.key}">label</span><strong
+                        th:text="${f.value}">value</strong></li>
+                <li><span class="muted">Issuance period</span><strong th:text="${d.periodName}">period</strong></li>
+                <li><span class="muted">Template</span><strong th:text="${d.templateName}">template</strong></li>
+                <li><span class="muted">Times printed</span><strong th:text="${d.c.printCount}">0</strong></li>
+            </ul>
+            <p class="muted">Godparents are printed only when their eligibility is ticked on the baptism record. To
+                correct a detail, edit the record and print again.</p>
+        </div>
+
+        <div class="panel">
+            <h2>Progress</h2>
+            <ul class="list">
+                <li><span class="muted">Created</span><strong>In period <span th:text="${d.periodName}">period</span></strong></li>
+                <li><span class="muted">Authorised by the Vicar</span>
+                    <strong th:text="${d.c.authorisedAt != null} ? ${#temporals.format(d.c.authorisedAt, 'd MMM yyyy, HH:mm')} : 'Not yet'">Not yet</strong></li>
+                <li><span class="muted">Printed</span>
+                    <strong th:text="${d.c.printedAt != null} ? (${#temporals.format(d.c.printedAt, 'd MMM yyyy, HH:mm')} + ' (' + ${d.c.printCount} + (${d.c.printCount == 1} ? ' time)' : ' times)')) : 'Not yet'">Not yet</strong></li>
+                <li><span class="muted">Issued</span>
+                    <strong th:text="${d.c.issuedAt != null} ? ${#temporals.format(d.c.issuedAt, 'd MMM yyyy, HH:mm')} : 'Not yet'">Not yet</strong></li>
+            </ul>
+        </div>
+
+        <div class="panel">
+            <h2>Next step</h2>
+            <div th:switch="${d.c.status.name()}">
+                <div th:case="'PENDING'">
+                    <p class="muted">Waiting for the Vicar to authorise this certificate.</p>
+                    <form th:if="${canAuthorise}" th:action="@{/certificates/{id}/authorise(id=${d.c.id})}"
+                          method="post">
+                        <button class="btn btn--sm" type="submit">Authorise</button>
+                    </form>
+                </div>
+                <div th:case="'AUTHORISED'">
+                    <p class="muted">The approved template is printed behind the text. For pre-printed paper, use "Text only". It opens in a new tab.</p>
+                    <form th:if="${canHandle}" th:action="@{/certificates/{id}/print(id=${d.c.id})}" method="post"
+                          target="_blank" data-refresh>
+                        <button class="btn btn--sm" type="submit">Print certificate</button>
+                        <button class="btn btn--ghost btn--sm" type="submit" name="mode" value="text">Text only</button>
+                    </form>
+                </div>
+                <div th:case="'PRINTED'">
+                    <p class="muted">Printed. After it is signed and sealed on paper, scan it and upload the signed copy
+                        (PDF, JPG or PNG). That marks it as issued.</p>
+                    <form th:if="${canHandle}" th:action="@{/certificates/{id}/print(id=${d.c.id})}" method="post"
+                          target="_blank" data-refresh style="margin-bottom:var(--s-4)">
+                        <button class="btn btn--ghost btn--sm" type="submit">Print again</button>
+                        <button class="btn btn--ghost btn--sm" type="submit" name="mode" value="text">Text only</button>
+                    </form>
+                    <form th:if="${canHandle}" class="toolbar" th:action="@{/certificates/{id}/final(id=${d.c.id})}"
+                          method="post" enctype="multipart/form-data">
+                        <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" required>
+                        <button class="btn btn--sm" type="submit">Upload signed copy</button>
+                    </form>
+                </div>
+                <div th:case="'ISSUED'"><p class="muted">Issued. The signed copy is stored below.</p></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Documents</h2>
+            <ul class="list">
+                <li th:each="x : ${d.documents}">
+                    <div><strong th:text="${x.docType.name() == 'FINAL_COPY'} ? 'Signed copy' : 'Supporting document'">Type</strong>
+                        <span class="muted"
+                              th:text="' v' + ${x.versionNo} + ' · ' + ${x.originalName} + (${x.description != null} ? ' · ' + ${x.description} : '')">file</span>
+                    </div>
+                    <a class="btn btn--ghost btn--sm" th:href="@{/certificates/documents/{id}/download(id=${x.id})}"
+                       target="_blank">Open</a>
+                </li>
+                <li th:if="${#lists.isEmpty(d.documents)}"><span class="muted">No documents yet.</span></li>
+            </ul>
+            <form th:if="${canHandle}" class="toolbar" th:action="@{/certificates/{id}/supporting(id=${d.c.id})}"
+                  method="post" enctype="multipart/form-data">
+                <div class="field" style="margin:0;flex:1;min-width:200px"><label for="desc">Supporting document
+                    (application form, ID copy, ...)</label>
+                    <input id="desc" name="description" maxlength="200" placeholder="What is it?"></div>
+                <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" required>
+                <button class="btn btn--ghost btn--sm" type="submit">Upload</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

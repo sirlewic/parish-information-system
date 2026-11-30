@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>My notes · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('notes')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>My notes</h1>
+                <p class="muted">Private to your account. Nobody else, including the parish staff, can see them.</p>
+            </div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel">
+            <h2>New note</h2>
+            <form th:action="@{/notes}" th:object="${form}" method="post" novalidate>
+                <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                <div class="field" th:classappend="${#fields.hasErrors('noteText')} ? 'invalid'">
+                    <label for="noteText">Note</label>
+                    <textarea id="noteText" rows="4" th:field="*{noteText}" maxlength="5000"
+                              placeholder="A thought from the sermon, a reading to look up, a prayer request..."></textarea>
+                    <span class="msg" th:if="${#fields.hasErrors('noteText')}" th:errors="*{noteText}"></span>
+                </div>
+                <div class="field">
+                    <label for="serviceId">About a service (optional)</label>
+                    <select id="serviceId" th:field="*{serviceId}">
+                        <option value="">Not about a particular service</option>
+                        <option th:each="c : ${choices}" th:value="${c.id}" th:text="${c.label}">Service</option>
+                    </select>
+                </div>
+                <button class="btn btn--sm" type="submit">Save note</button>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h2>Your notes</h2>
+            <ul class="list">
+                <li th:each="n : ${rows}">
+                    <div>
+                        <p style="white-space:pre-wrap;margin:0" th:text="${n.text}">Note text</p>
+                        <span class="muted"
+                              th:text="${#temporals.format(n.updatedAt, 'd MMM yyyy, HH:mm')} + (${n.serviceTitle != null} ? ' · ' + ${n.serviceTitle} : '')">date</span>
+                    </div>
+                    <div class="row-actions">
+                        <a class="btn btn--ghost btn--sm" th:href="@{/notes/{id}(id=${n.id})}">Edit</a>
+                        <form th:action="@{/notes/{id}/delete(id=${n.id})}" method="post"
+                              onsubmit="return confirm('Delete this note? This cannot be undone.')">
+                            <button class="btn btn--ghost btn--sm" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </li>
+                <li th:if="${#lists.isEmpty(rows)}"><span class="muted">No notes yet.</span></li>
+            </ul>
+        </div>
+    </section>
+</main>
+</body>
+</html>

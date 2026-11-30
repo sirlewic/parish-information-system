@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Two-step verification · Parish IS</title></head>
+<body>
+<main class="auth-stage">
+    <section class="panel" style="width:min(440px,calc(100% - 2rem))">
+        <h2>Two-step verification</h2>
+        <p class="muted">Signed in as <strong th:text="${me.email}">you@parish.org</strong>. Enter the 6-digit code from
+            your authenticator app.</p>
+        <div class="form-status error" role="alert" th:if="${error}" th:text="${error}"></div>
+        <form th:action="@{/mfa/verify}" method="post" novalidate>
+            <div class="field">
+                <label for="code">Code</label>
+                <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12"
+                       autofocus required>
+            </div>
+            <button class="btn btn--block" type="submit">Verify</button>
+        </form>
+        <p class="hint">Lost your phone? Type one of your recovery codes here instead. Each works once. If you have
+            none, ask the Secretary to reset your two-step.</p>
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn--ghost btn--sm" type="submit">Sign out</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

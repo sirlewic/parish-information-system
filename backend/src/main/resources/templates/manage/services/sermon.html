@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Sermon notes · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('services')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div>
+                <h1>Sermon notes</h1>
+                <span class="muted"
+                      th:text="${svc.title + ' · ' + #temporals.format(svc.serviceDate, 'EEE d MMM yyyy') + ', ' + #temporals.format(svc.startTime, 'HH:mm')}">Service</span>
+            </div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm"
+                                         th:href="@{/manage/services/{id}(id=${svc.id})}">&larr; Back to service</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/shell :: flash}"></div>
+        <div class="flash flash--warn" th:if="${svc.status.name() == 'DRAFT'}">
+            This service is still a draft, so the sermon will not appear in the public archive until the service is
+            published.
+        </div>
+
+        <div class="panel">
+            <form th:action="@{/manage/services/{id}/sermon(id=${svc.id})}" th:object="${form}" method="post"
+                  novalidate>
+                <div class="field" th:classappend="${#fields.hasErrors('sermonTitle')} ? 'invalid'">
+                    <label for="sermonTitle">Sermon title</label>
+                    <input id="sermonTitle" type="text" th:field="*{sermonTitle}" maxlength="150">
+                    <span class="msg" th:if="${#fields.hasErrors('sermonTitle')}" th:errors="*{sermonTitle}"></span>
+                </div>
+                <div class="field">
+                    <label for="preacher">Preacher</label>
+                    <input id="preacher" type="text" th:field="*{preacher}" maxlength="100">
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('notes')} ? 'invalid'">
+                    <label for="notes">Sermon notes</label>
+                    <textarea id="notes" rows="14" th:field="*{notes}" maxlength="20000"></textarea>
+                    <span class="msg" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></span>
+                </div>
+                <button class="btn btn--sm" type="submit">Save sermon notes</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

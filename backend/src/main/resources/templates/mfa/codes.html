@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Recovery codes · Parish IS</title></head>
+<body>
+<main class="auth-stage">
+    <section class="panel" style="width:min(440px,calc(100% - 2rem))">
+        <h2 th:text="${headline}">Recovery codes</h2>
+        <p>Save these 10 codes now (password manager, or print them and keep them somewhere safe). Each one works once
+            if you lose your phone. <strong>They are not shown again.</strong></p>
+        <ul style="columns:2;list-style:none;padding:0;font-family:monospace;font-size:1.05rem;line-height:1.9">
+            <li th:each="c : ${codes}" th:text="${c}">ABCDE-FGHJK</li>
+        </ul>
+        <a class="btn btn--block" th:href="@{/dashboard}">I have saved them. Continue</a>
+    </section>
+</main>
+</body>
+</html>

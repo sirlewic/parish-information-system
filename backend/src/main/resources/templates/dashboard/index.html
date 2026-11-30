@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Dashboard · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('dashboard')}"></aside>
+
+    <section class="dash-main">
+        <header class="dash-top">
+            <div>
+                <h1 th:text="${greeting} + ', ' + ${#strings.arraySplit(me.fullName, ' ')[0]}">Good morning</h1>
+                <p class="muted"
+                   th:text="${#temporals.format(today, 'EEEE, d MMMM yyyy')} + ' · ' + ${me.role.name().replace('_',' ')}">
+                    Date</p>
+            </div>
+            <div class="dash-actions">
+                <span class="badge badge--warn" th:if="${me.away}">Away</span>
+                <form th:action="@{/logout}" method="post">
+                    <button class="btn btn--ghost btn--sm" type="submit">Sign out</button>
+                </form>
+            </div>
+        </header>
+
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <!-- These three blocks are fetched after the page appears (static/js/lazy.js -> DashboardController /dashboard/*). -->
+        <section class="dash-stats" data-lazy="/dashboard/stats">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+        </section>
+
+        <section class="dash-two">
+            <div class="panel" data-lazy="/dashboard/upcoming">
+                <div class="skeleton skeleton--panel"></div>
+            </div>
+            <div class="panel" data-lazy="/dashboard/notices">
+                <div class="skeleton skeleton--panel"></div>
+            </div>
+        </section>
+
+        <section class="panel" th:if="${canDefine or canManageNotices or canReview}">
+            <h2>Quick actions</h2>
+            <div class="actions">
+                <a class="btn btn--sm" th:if="${canDefine}" th:href="@{/manage/services/new}">New service</a>
+                <a class="btn btn--sm btn--ghost" th:if="${canManageNotices}" th:href="@{/manage/notices/new}">Post a
+                    notice</a>
+                <a class="btn btn--sm btn--ghost" th:if="${canReview}" th:href="@{/manage/suggestions}">Review
+                    suggestions</a>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

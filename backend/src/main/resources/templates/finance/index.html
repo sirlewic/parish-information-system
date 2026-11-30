@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Finance · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('finance')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Finance</h1>
+                <p class="muted">The church's weekly collection totals and spending. Giving by individual people is
+                    never recorded.</p></div>
+            <div class="dash-actions" th:if="${canRecord}">
+                <a class="btn btn--ghost btn--sm" th:href="@{/finance/spending/new}">Record spending</a>
+                <a class="btn btn--sm" th:href="@{/finance/collections/new}">Record weekly total</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="cal-nav">
+            <a class="btn btn--ghost btn--sm" th:href="@{/finance(ym=${prev})}" aria-label="Previous month">&larr;</a>
+            <strong th:text="${#temporals.format(s.month.atDay(1), 'MMMM yyyy')}">November 2026</strong>
+            <a class="btn btn--ghost btn--sm" th:if="${next != null}" th:href="@{/finance(ym=${next})}"
+               aria-label="Next month">&rarr;</a>
+            <span class="btn btn--ghost btn--sm cal-disabled" th:if="${next == null}" aria-hidden="true">&rarr;</span>
+        </div>
+
+        <section class="panel">
+            <h2>This month</h2>
+            <div class="finance">
+                <div><span class="eyebrow">Collections</span><strong
+                        th:text="'KES ' + ${#numbers.formatDecimal(s.income, 1, 'COMMA', 2, 'POINT')}">0</strong></div>
+                <div><span class="eyebrow">Spending</span><strong
+                        th:text="'KES ' + ${#numbers.formatDecimal(s.spent, 1, 'COMMA', 2, 'POINT')}">0</strong></div>
+                <div><span class="eyebrow">Balance</span><strong
+                        th:text="'KES ' + ${#numbers.formatDecimal(s.balance, 1, 'COMMA', 2, 'POINT')}">0</strong></div>
+            </div>
+        </section>
+
+        <section class="dash-two">
+            <div class="panel">
+                <h2>Weekly collections</h2>
+                <ul class="list">
+                    <li th:each="c : ${s.collections}">
+                        <div><strong
+                                th:text="'Week of ' + ${#temporals.format(c.weekStartDate, 'd MMM yyyy')}">Week</strong>
+                            <span class="muted" th:if="${c.notes != null}" th:text="${c.notes}">note</span></div>
+                        <div class="row-actions">
+                            <strong th:text="${#numbers.formatDecimal(c.totalAmount, 1, 'COMMA', 2, 'POINT')}">0</strong>
+                            <a class="btn btn--ghost btn--sm" th:if="${canRecord}"
+                               th:href="@{/finance/collections/{id}(id=${c.id})}">Edit</a>
+                        </div>
+                    </li>
+                    <li th:if="${#lists.isEmpty(s.collections)}"><span class="muted">No weekly totals recorded this month.</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="panel">
+                <h2>Spending by category</h2>
+                <ul class="list">
+                    <li th:each="t : ${s.byCategory}"><strong th:text="${t.category}">Category</strong>
+                        <span th:text="${#numbers.formatDecimal(t.total, 1, 'COMMA', 2, 'POINT')}">0</span></li>
+                    <li th:if="${#lists.isEmpty(s.byCategory)}"><span
+                            class="muted">No spending recorded this month.</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="panel table-wrap">
+            <h2>Spending records</h2>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Details</th>
+                    <th>Voucher</th>
+                    <th>Amount</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${s.spending}">
+                    <td th:text="${#temporals.format(r.date, 'd MMM')}">date</td>
+                    <td th:text="${r.category}">cat</td>
+                    <td><span th:text="${r.description}">desc</span><span class="muted" th:if="${r.payee != null}"
+                                                                          th:text="' · ' + ${r.payee}"></span></td>
+                    <td th:text="${r.voucherRef}">v</td>
+                    <td th:text="${#numbers.formatDecimal(r.amount, 1, 'COMMA', 2, 'POINT')}">0</td>
+                    <td><a class="btn btn--ghost btn--sm" th:if="${canRecord}"
+                           th:href="@{/finance/spending/{id}(id=${r.id})}">Edit</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(s.spending)}">
+                    <td colspan="6" class="muted">No spending recorded this month.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel" th:if="${canRecord}">
+            <h2>Spending categories</h2>
+            <p class="muted"><span th:each="c, st : ${categories}"
+                                   th:text="${c.categoryName} + (${st.last} ? '' : ', ')">Category</span>
+                <span th:if="${#lists.isEmpty(categories)}">None yet. Add the first one below.</span></p>
+            <form class="toolbar" th:action="@{/finance/categories}" method="post">
+                <div class="field" style="margin:0;flex:1;min-width:220px">
+                    <label for="catName">New category</label>
+                    <input id="catName" name="name" maxlength="60" placeholder="e.g. Utilities">
+                </div>
+                <button class="btn btn--ghost btn--sm" type="submit">Add category</button>
+            </form>
+        </section>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Something went wrong · Parish IS</title></head>
+<body>
+<main class="narrow">
+    <div class="panel">
+        <h2 th:text="${errorTitle} ?: 'We could not show that page'">We could not show that page</h2>
+        <p class="muted" th:text="${errorMessage} ?: 'The page may not exist, or you may not have access to it.'">
+            The page may not exist, or you may not have access to it.</p>
+        <p><a class="btn btn--sm" th:href="@{/}">Go to the start page</a></p>
+    </div>
+</main>
+</body>
+</html>

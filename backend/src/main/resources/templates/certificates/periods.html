@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Issuance periods · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('certificates')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Issuance periods</h1>
+                <p class="muted">A period is the window (often 3 days to a week) when one approved template is in use.
+                    Certificates can only be created while a period of their type is open.</p></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/certificates}">&larr;
+                Certificates</a></div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Period</th>
+                    <th>Type</th>
+                    <th>Template</th>
+                    <th>Dates</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${periods}">
+                    <td><strong th:text="${p.periodName}">Name</strong></td>
+                    <td th:text="${#strings.capitalize(p.certificateType.name().toLowerCase())}">Baptism</td>
+                    <td>
+                    <div class="period-template">
+                        <span class="period-template__name" th:text="${p.template.templateName} + ' v' + ${p.template.version}">template</span>
+                        <form th:if="${canRecord and !today.isAfter(p.endDate) and p.templateChanges < maxChanges}"
+                              th:action="@{/certificates/periods/{id}/template(id=${p.id})}" method="post" class="period-template__form">
+                            <select name="templateId" class="period-template__select" aria-label="New template" required>
+                                <option value="">Change to...</option>
+                                <option th:each="t : ${usable}"
+                                        th:if="${t.certificateType == p.certificateType and t.id != p.template.id}"
+                                        th:value="${t.id}" th:text="${t.templateName + ' v' + t.version}">Template</option>
+                            </select>
+                            <button class="btn btn--ghost btn--sm" type="submit">Change</button>
+                        </form>
+                        <small class="period-template__count" th:if="${p.templateChanges > 0}"
+                               th:text="'Changed ' + ${p.templateChanges} + ' of ' + ${maxChanges} + ' times'">Changed 1 of 3 times</small>
+                    </div>
+                    </td>
+                    <td th:text="${#temporals.format(p.startDate, 'd MMM')} + ' to ' + ${#temporals.format(p.endDate, 'd MMM yyyy')}">
+                        dates
+                    </td>
+                    <td><span class="badge badge--ok"
+                              th:if="${!today.isBefore(p.startDate) and !today.isAfter(p.endDate)}">Open</span>
+                        <span class="badge badge--warn" th:if="${today.isBefore(p.startDate)}">Scheduled</span>
+                        <span class="badge" th:if="${today.isAfter(p.endDate)}">Closed</span></td>
+                    <td>
+                        <form th:if="${canRecord and !today.isBefore(p.startDate) and !today.isAfter(p.endDate)}"
+                              th:action="@{/certificates/periods/{id}/close(id=${p.id})}" method="post">
+                            <button class="btn btn--ghost btn--sm" type="submit">Close today</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(periods)}">
+                    <td colspan="6" class="muted">No periods yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel" th:if="${canRecord}">
+            <h2>Open a period</h2>
+            <form th:action="@{/certificates/periods}" th:object="${form}" method="post" novalidate>
+                <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                <div class="field" th:classappend="${#fields.hasErrors('periodName')} ? 'invalid'"><label
+                        for="periodName">Name</label>
+                    <input id="periodName" th:field="*{periodName}" maxlength="100"
+                           placeholder="Baptism certificates, November 2026"><span class="msg"
+                                                                                   th:if="${#fields.hasErrors('periodName')}"
+                                                                                   th:errors="*{periodName}"></span>
+                </div>
+                <div class="dash-two">
+                    <div class="field"><label for="certificateType">Certificate type</label>
+                        <select id="certificateType" th:field="*{certificateType}">
+                            <option th:each="t : ${types}" th:value="${t}"
+                                    th:text="${#strings.capitalize(t.name().toLowerCase())}">Baptism
+                            </option>
+                        </select></div>
+                    <div class="field" th:classappend="${#fields.hasErrors('templateId')} ? 'invalid'"><label
+                            for="templateId">Approved template</label>
+                        <select id="templateId" th:field="*{templateId}">
+                            <option value="">Choose...</option>
+                            <option th:each="t : ${usable}" th:value="${t.id}"
+                                    th:text="${t.templateName + ' v' + t.version + ' (' + #strings.toLowerCase(t.certificateType.name()) + ')'}">
+                                Template
+                            </option>
+                        </select>
+                        <span class="msg" th:if="${#fields.hasErrors('templateId')}" th:errors="*{templateId}"></span>
+                    </div>
+                </div>
+                <div class="dash-two">
+                    <div class="field" th:classappend="${#fields.hasErrors('startDate')} ? 'invalid'"><label
+                            for="startDate">First day</label>
+                        <input id="startDate" type="date" th:field="*{startDate}"><span class="msg"
+                                                                                        th:if="${#fields.hasErrors('startDate')}"
+                                                                                        th:errors="*{startDate}"></span>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('endDate')} ? 'invalid'"><label
+                            for="endDate">Last day</label>
+                        <input id="endDate" type="date" th:field="*{endDate}"><span class="msg"
+                                                                                    th:if="${#fields.hasErrors('endDate')}"
+                                                                                    th:errors="*{endDate}"></span></div>
+                </div>
+                <button class="btn btn--sm" type="submit">Open period</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

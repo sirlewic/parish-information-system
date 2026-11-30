@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Confirmation record · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('records')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1 th:text="${id == null} ? 'Add confirmation' : 'Confirmation record'">Confirmation</h1>
+                <p class="muted">Godparents are not recorded here. The application form can be kept as a supporting
+                    document on the certificate.</p></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/records(tab='confirmations')}">&larr;
+                Records</a></div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel">
+            <form th:action="${id == null} ? @{/records/confirmations} : @{/records/confirmations/{id}(id=${id})}"
+                  th:object="${form}" method="post" novalidate>
+                <fieldset th:disabled="${!canRecord}" style="border:0;padding:0;margin:0">
+                    <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                    <div class="dash-two">
+                        <div class="field" th:classappend="${#fields.hasErrors('registerNo')} ? 'invalid'"><label
+                                for="registerNo">Register number</label>
+                            <input id="registerNo" th:field="*{registerNo}" maxlength="30"><span class="msg"
+                                                                                                 th:if="${#fields.hasErrors('registerNo')}"
+                                                                                                 th:errors="*{registerNo}"></span>
+                        </div>
+                        <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'invalid'"><label
+                                for="fullName">Full name</label>
+                            <input id="fullName" th:field="*{fullName}" maxlength="120"><span class="msg"
+                                                                                              th:if="${#fields.hasErrors('fullName')}"
+                                                                                              th:errors="*{fullName}"></span>
+                        </div>
+                    </div>
+                    <div class="dash-two">
+                        <div class="field"><label for="dateOfBirth">Date of birth (optional)</label><input
+                                id="dateOfBirth" type="date" th:field="*{dateOfBirth}"></div>
+                        <div class="field" th:classappend="${#fields.hasErrors('confirmationDate')} ? 'invalid'"><label
+                                for="confirmationDate">Confirmation date</label>
+                            <input id="confirmationDate" type="date" th:field="*{confirmationDate}"><span class="msg"
+                                                                                                          th:if="${#fields.hasErrors('confirmationDate')}"
+                                                                                                          th:errors="*{confirmationDate}"></span>
+                        </div>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('officiatingBishop')} ? 'invalid'"><label
+                            for="officiatingBishop">Officiating bishop</label>
+                        <input id="officiatingBishop" th:field="*{officiatingBishop}" maxlength="100"><span class="msg"
+                                                                                                            th:if="${#fields.hasErrors('officiatingBishop')}"
+                                                                                                            th:errors="*{officiatingBishop}"></span>
+                    </div>
+
+                    <h3 class="sub">Baptism</h3>
+                    <div class="field"><label for="baptismId">Baptised in this parish? Pick the baptism record</label>
+                        <select id="baptismId" th:field="*{baptismId}">
+                            <option value="">No, baptised elsewhere (fill in below)</option>
+                            <option th:each="b : ${baptisms}" th:value="${b.id}"
+                                    th:text="${b.fullName + ' · ' + b.registerNo + ' · ' + #temporals.format(b.baptismDate, 'd MMM yyyy')}">
+                                Record
+                            </option>
+                        </select></div>
+                    <div class="dash-two">
+                        <div class="field"><label for="baptismDate">Baptism date (if baptised elsewhere)</label><input
+                                id="baptismDate" type="date" th:field="*{baptismDate}"></div>
+                        <div class="field"><label for="baptismParish">Baptism parish (if baptised
+                            elsewhere)</label><input id="baptismParish" th:field="*{baptismParish}" maxlength="120">
+                        </div>
+                    </div>
+                </fieldset>
+                <button class="btn btn--sm" type="submit" th:if="${canRecord}">Save record</button>
+            </form>
+        </div>
+
+        <div class="panel" th:if="${id != null}">
+            <h2>Certificate</h2>
+            <p class="muted" th:if="${hasCertificate}">A certificate already exists for this confirmation. <a
+                    th:href="@{/certificates}">See certificates</a>.</p>
+            <form th:if="${!hasCertificate and canRecord}"
+                  th:action="@{/records/confirmations/{id}/certificate(id=${id})}" method="post">
+                <p class="muted">Needs an open confirmation issuance period (see Certificates, then Periods).</p>
+                <button class="btn btn--sm" type="submit">Create certificate</button>
+            </form>
+            <form th:if="${!hasCertificate and canRecord}" th:action="@{/records/confirmations/{id}/delete(id=${id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this record? The deletion is recorded in the activity log.')"
+                  style="margin-top:var(--s-4)">
+                <button class="btn btn--ghost btn--sm" type="submit">Delete this record</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

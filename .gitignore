@@ -1,0 +1,23 @@
+# Build output
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Runtime data and secrets: never commit these
+uploads/
+backups/
+*.log
+.env
+.env.*
+application-local.*
+
+# Packages and the large report (keep the report out of the repository)
+*.zip
+docs/*.docx

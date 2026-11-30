@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title th:text="${heading} + ' · Parish IS'">Calendar · Parish IS</title></head>
+<body>
+<main>
+    <header th:replace="~{fragments/shell :: publicbar}"></header>
+    <div class="wrap">
+        <h1 class="display" th:text="${heading}">Calendar</h1>
+        <p class="muted" th:text="${intro}">Intro</p>
+
+        <form class="cal-nav" th:action="@{${base}}" method="get">
+            <a class="btn btn--ghost btn--sm" th:if="${mv.prev != null}" th:href="@{${base}(ym=${mv.prev})}"
+               aria-label="Previous month">&larr;</a>
+            <span class="btn btn--ghost btn--sm cal-disabled" th:if="${mv.prev == null}"
+                  aria-hidden="true">&larr;</span>
+
+            <label class="sr-only" for="ym">Month</label>
+            <select id="ym" name="ym" onchange="this.form.submit()">
+                <option th:each="o : ${mv.months}" th:value="${o}"
+                        th:text="${#temporals.format(o.atDay(1), 'MMMM yyyy')}" th:selected="${o == mv.month}">Month
+                </option>
+            </select>
+            <noscript>
+                <button class="btn btn--sm" type="submit">Go</button>
+            </noscript>
+
+            <a class="btn btn--ghost btn--sm" th:if="${mv.next != null}" th:href="@{${base}(ym=${mv.next})}"
+               aria-label="Next month">&rarr;</a>
+            <span class="btn btn--ghost btn--sm cal-disabled" th:if="${mv.next == null}"
+                  aria-hidden="true">&rarr;</span>
+        </form>
+
+        <table class="cal">
+            <thead>
+            <tr>
+                <th>Mon</th>
+                <th>Tue</th>
+                <th>Wed</th>
+                <th>Thu</th>
+                <th>Fri</th>
+                <th>Sat</th>
+                <th>Sun</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="week : ${mv.weeks}">
+                <td th:each="c : ${week}"
+
+                    th:class="${'cal-cell' + (c.today ? ' cal-today' : '') + (c.selected ? ' cal-selected' : '') + (!c.inMonth ? ' cal-out' : '') + (!#lists.isEmpty(c.items) ? ' cal-has' : '')}">
+                    <a th:if="${!#lists.isEmpty(c.items)}" th:href="@{${base}(ym=${mv.month},day=${c.date})}"
+                       th:attr="aria-label=${#temporals.format(c.date, 'd MMMM') + ', ' + #lists.size(c.items) + ' entries'}">
+                        <span class="cal-day" th:text="${c.date.dayOfMonth}">1</span>
+                        <span class="cal-item" th:each="it, st : ${c.items}" th:if="${st.index lt 2}"
+                              th:text="${it.time + ' ' + it.title}">item</span>
+                        <span class="cal-more" th:if="${#lists.size(c.items) > 2}"
+                              th:text="'+' + ${#lists.size(c.items) - 2} + ' more'">more</span>
+                        <span class="cal-dot" aria-hidden="true"></span>
+                    </a>
+                    <span th:if="${#lists.isEmpty(c.items)}" class="cal-day" th:text="${c.date.dayOfMonth}">1</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2 class="sub" th:if="${mv.selected != null}" th:text="${#temporals.format(mv.selected, 'EEEE d MMMM yyyy')}">
+            Day</h2>
+        <h2 class="sub" th:if="${mv.selected == null}" th:text="${#temporals.format(mv.month.atDay(1), 'MMMM yyyy')}">
+            Month</h2>
+        <p th:if="${mv.selected != null}"><a th:href="@{${base}(ym=${mv.month})}">Show the whole month</a></p>
+
+        <ul class="card-list">
+            <li class="svc-card" th:each="it : ${mv.listed}">
+                <a th:href="@{/services/{id}(id=${it.serviceId})}">
+                    <span class="eyebrow"
+                          th:text="${#temporals.format(it.date, 'EEE d MMM') + ' · ' + it.time}">date</span>
+                    <strong th:text="${it.title}">Title</strong>
+                    <span class="muted" th:if="${it.sub != null}" th:text="${it.sub}">Sub</span>
+                </a>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(mv.listed)}" th:text="${empty}">Nothing here.</p>
+    </div>
+</main>
+</body>
+</html>

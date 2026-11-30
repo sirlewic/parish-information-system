@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Print preview. A normal page (so the browser shows the site icon and title) that holds the PDF from /certificates/{id}/print.pdf.
+     Opening this page does not count a print; the count happens in the POST that redirects here. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Certificate ' + ${d.c.certificateNo} + ' | Parish IS'">Certificate | Parish IS</title>
+    <script th:src="@{/js/theme-init.js}"></script>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/fonts.css}">
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css}">
+</head>
+<body class="print-page">
+<header class="print-bar">
+    <h1 class="print-bar__title" th:text="${d.name} + ' · ' + ${d.c.certificateNo}">Name · No.</h1>
+    <a class="btn btn--ghost btn--sm" th:href="@{/certificates/{id}(id=${d.c.id})}">Back to certificate</a>
+    <a class="btn btn--ghost btn--sm" th:if="${mode == 'template'}"
+       th:href="@{/certificates/{id}/print(id=${d.c.id},mode='text')}">Text only (pre-printed paper)</a>
+    <a class="btn btn--ghost btn--sm" th:if="${mode == 'text'}"
+       th:href="@{/certificates/{id}/print(id=${d.c.id},mode='template')}">With template</a>
+</header>
+<iframe class="print-frame" title="Certificate PDF"
+        th:src="@{/certificates/{id}/print.pdf(id=${d.c.id},mode=${mode})}"></iframe>
+</body>
+</html>

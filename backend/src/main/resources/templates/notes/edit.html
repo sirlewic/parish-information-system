@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Edit note · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('notes')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Edit note</h1></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/notes}">&larr; My notes</a></div>
+        </header>
+
+        <div class="panel">
+            <form th:action="@{/notes/{id}(id=${id})}" th:object="${form}" method="post" novalidate>
+                <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                <div class="field" th:classappend="${#fields.hasErrors('noteText')} ? 'invalid'">
+                    <label for="noteText">Note</label>
+                    <textarea id="noteText" rows="8" th:field="*{noteText}" maxlength="5000"></textarea>
+                    <span class="msg" th:if="${#fields.hasErrors('noteText')}" th:errors="*{noteText}"></span>
+                </div>
+                <div class="field">
+                    <label for="serviceId">About a service (optional)</label>
+                    <select id="serviceId" th:field="*{serviceId}">
+                        <option value="">Not about a particular service</option>
+                        <option th:each="c : ${choices}" th:value="${c.id}" th:text="${c.label}">Service</option>
+                    </select>
+                </div>
+                <button class="btn btn--sm" type="submit">Save</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

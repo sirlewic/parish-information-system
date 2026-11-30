@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The sermon of one service with its readings, notes and the members' suggestions.
+     Used by the home page (latest sermon) and by each service page.
+     Needs model: svc, sermon, readings (optional), panel, back. -->
+<section class="sermon-block" id="sermon" th:fragment="sermon" th:if="${sermon != null}">
+  <span class="eyebrow" th:text="${#temporals.format(svc.serviceDate, 'EEEE d MMMM yyyy')} + (${svc.liturgicalName != null} ? ' · ' + ${svc.liturgicalName} : '')">Sunday</span>
+  <h2 class="display sermon-title" th:text="${sermon.sermonTitle}">Sermon title</h2>
+  <p class="muted" th:if="${sermon.preacher != null}" th:text="'Preached by ' + ${sermon.preacher}">Preacher</p>
+
+  <div class="panel" th:if="${readings != null and !#lists.isEmpty(readings)}">
+    <h3 class="sub">Readings</h3>
+    <ul class="list">
+      <li th:each="r : ${readings}"><span class="muted" th:text="${r.readingLabel}">Label</span><strong th:text="${r.bookReference}">Ref</strong></li>
+    </ul>
+  </div>
+
+  <div class="panel" th:if="${sermon.notes != null}">
+    <h3 class="sub">Sermon notes</h3>
+    <div style="white-space:pre-line" th:text="${sermon.notes}">Notes</div>
+  </div>
+
+  <div class="panel" id="suggestions">
+    <h3 class="sub">Comments and suggestions</h3>
+    <div class="flash flash--ok" role="status" th:if="${ok}" th:text="${ok}"></div>
+    <div class="flash flash--err" role="alert" th:if="${error}" th:text="${error}"></div>
+
+    <ul class="list comments" th:if="${!#lists.isEmpty(panel.approved)}">
+      <li th:each="c : ${panel.approved}">
+        <div><strong th:text="${c.author}">Name</strong>
+          <span class="muted" th:text="${#temporals.format(c.when, 'd MMM yyyy')}">date</span>
+          <p style="margin:var(--s-1) 0 0;white-space:pre-line" th:text="${c.text}">Text</p></div>
+      </li>
+    </ul>
+    <p class="muted" th:if="${#lists.isEmpty(panel.approved)}">No approved suggestions yet.</p>
+
+    <div th:if="${!#lists.isEmpty(panel.minePending)}" class="flash flash--warn">
+      Waiting for the Vicar's review: <span th:text="${#lists.size(panel.minePending)}">1</span> of your suggestion(s).
+    </div>
+
+    <form th:if="${panel.state == 'OPEN'}" th:action="@{/sermons/{id}/suggestions(id=${sermon.id})}" method="post">
+      <input type="hidden" name="back" th:value="${back}">
+      <div class="field">
+        <label for="text">Is something important missing from these notes? Suggest an addition.</label>
+        <textarea id="text" name="text" rows="4" maxlength="1000" th:text="${draft}"></textarea>
+      </div>
+      <button class="btn btn--sm" type="submit">Send suggestion</button>
+      <p class="hint">The Vicar reviews every suggestion before it appears here. Only your first name and last initial are shown.</p>
+    </form>
+    <p class="muted" th:if="${panel.state == 'SIGN_IN'}"><a th:href="@{/login}">Sign in</a> as a verified member to suggest additions to the notes.</p>
+    <p class="muted" th:if="${panel.state == 'NOT_VERIFIED'}">Your account is waiting for the Secretary to verify your membership. After that you can suggest additions.</p>
+    <p class="muted" th:if="${panel.state == 'CLOSED'}">Suggestions are open only for the most recent sermon.</p>
+  </div>
+</section>
+</body>
+</html>

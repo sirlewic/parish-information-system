@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Notices · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('notices')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Notices</h1>
+                <p class="muted">A notice shows from its first day to its last day. Landscape pictures work best.</p>
+            </div>
+            <div class="dash-actions">
+                <a class="btn btn--ghost btn--sm" th:href="@{/notices}">See as visitor</a>
+                <a class="btn btn--sm" th:href="@{/manage/notices/new}">Post a notice</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Notice</th>
+                    <th>Who sees it</th>
+                    <th>Shows</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="n : ${notices}">
+                    <td><strong th:text="${n.title}">Title</strong><span class="muted" th:if="${n.imagePath != null}"> · picture</span>
+                    </td>
+                    <td th:text="${n.visibility.name() == 'PUBLIC'} ? 'Everyone' : (${n.visibility.name() == 'MEMBERS_ONLY'} ? 'Verified members' : 'Staff')">
+                        Everyone
+                    </td>
+                    <td th:text="${#temporals.format(n.startDate, 'd MMM')} + ' to ' + ${#temporals.format(n.endDate, 'd MMM yyyy')}">
+                        dates
+                    </td>
+                    <td>
+                        <span class="badge badge--ok"
+                              th:if="${!today.isBefore(n.startDate) and !today.isAfter(n.endDate)}">Showing</span>
+                        <span class="badge badge--warn" th:if="${today.isBefore(n.startDate)}">Scheduled</span>
+                        <span class="badge badge--err" th:if="${today.isAfter(n.endDate)}">Ended</span>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn--ghost btn--sm" th:href="@{/manage/notices/{id}(id=${n.id})}">Edit</a>
+                            <form th:action="@{/manage/notices/{id}/delete(id=${n.id})}" method="post"
+                                  onsubmit="return confirm('Delete this notice and its picture?')">
+                                <button class="btn btn--ghost btn--sm" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(notices)}">
+                    <td colspan="5" class="muted">No notices yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

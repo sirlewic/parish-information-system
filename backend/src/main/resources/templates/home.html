@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Parish IS</title></head>
+<body>
+<main>
+    <header th:replace="~{fragments/shell :: publicbar}"></header>
+    <div class="wrap">
+        <div th:replace="~{fragments/carousel :: carousel(${notices})}"></div>
+        <!-- Notices without a picture: same card as the Notices page (components.css, section 7). notices.js adds the reading panel. -->
+        <ul class="card-list card-list--notices" th:if="${!#lists.isEmpty(notices.?[imagePath == null])}"
+            style="margin-bottom:var(--s-5)">
+            <li class="notice-card notice-card--text" th:each="n : ${notices.?[imagePath == null]}" data-notice>
+                <header class="notice-head">
+                    <h2 class="notice-title" th:text="${n.title}">Title</h2>
+                    <div class="notice-meta">
+                        <span class="eyebrow"
+                              th:text="'Until ' + ${#temporals.format(n.endDate, 'd MMMM yyyy')}">until</span>
+                    </div>
+                </header>
+                <p class="notice-body" th:if="${n.body != null}" th:text="${n.body}">Body</p>
+            </li>
+        </ul>
+
+        <h1 class="display">This Sunday's word</h1>
+        <p class="muted" th:if="${sermon == null}">No sermon has been published yet.</p>
+        <div th:replace="~{fragments/sermon :: sermon}"></div>
+
+        <div class="panel">
+            <h2>Coming up</h2>
+            <ul class="list" th:if="${!#lists.isEmpty(upcoming)}">
+                <li th:each="s : ${upcoming}">
+                    <div>
+                        <a th:href="@{/services/{id}(id=${s.id})}"><strong th:text="${s.title}">Service</strong></a>
+                        <span class="muted" th:text="${s.liturgicalName}" th:if="${s.liturgicalName != null}"></span>
+                    </div>
+                    <span class="muted"
+                          th:text="${#temporals.format(s.serviceDate, 'EEE d MMM') + ', ' + #temporals.format(s.startTime, 'HH:mm')}">date</span>
+                </li>
+            </ul>
+            <p class="muted" th:if="${#lists.isEmpty(upcoming)}">No upcoming services have been published yet.</p>
+            <p><a class="btn btn--ghost btn--sm" th:href="@{/services}">All services</a></p>
+        </div>
+
+        <p class="actions" th:if="${me == null}">
+            <a class="btn" th:href="@{/login}">Sign in</a>
+            <a class="btn btn--ghost" th:href="@{/register}">Create an account</a>
+        </p>
+    </div>
+    <script th:src="@{/js/notices.js}" defer></script>
+</main>
+</body>
+</html>

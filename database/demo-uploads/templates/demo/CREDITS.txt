@@ -1,0 +1,4 @@
+Parish IS certificate templates (A4, one page each).
+Fonts: Instrument Serif and Manrope (SIL Open Font License), the same files the app already ships.
+Dove icon: Font Awesome Free, CC BY 4.0 (https://fontawesome.com/license/free). Used in baptism-2 and confirmation-2.
+Everything else is drawn for this project.

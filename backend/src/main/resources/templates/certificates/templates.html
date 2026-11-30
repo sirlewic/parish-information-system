@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Certificate templates · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('certificates')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Certificate templates</h1>
+                <p class="muted">The Secretary uploads the layout; the Vicar approves it. Only an approved template can
+                    be used in an issuance period.</p></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/certificates}">&larr;
+                Certificates</a></div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="panel table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Template</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>File</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${templates}">
+                    <td><strong th:text="${t.templateName}">Name</strong><br><span class="muted"
+                                                                                   th:text="'Version ' + ${t.version}">v</span>
+                    </td>
+                    <td th:text="${#strings.capitalize(t.certificateType.name().toLowerCase())}">Baptism</td>
+                    <td><span class="badge"
+                              th:classappend="${t.status.name() == 'APPROVED'} ? 'badge--ok' : (${t.status.name() == 'PENDING'} ? 'badge--warn' : '')"
+                              th:text="${#strings.capitalize(t.status.name().toLowerCase())}">Pending</span></td>
+                    <td><a th:href="@{/certificates/templates/{id}/download(id=${t.id})}" target="_blank"
+                           th:text="${t.originalName}">file</a></td>
+                    <td>
+                        <div class="row-actions" th:if="${canAuthorise}">
+                            <form th:if="${t.status.name() == 'PENDING'}"
+                                  th:action="@{/certificates/templates/{id}/approve(id=${t.id})}" method="post">
+                                <button class="btn btn--sm" type="submit">Approve</button>
+                            </form>
+                            <form th:if="${t.status.name() != 'RETIRED'}"
+                                  th:action="@{/certificates/templates/{id}/retire(id=${t.id})}" method="post"
+                                  onsubmit="return confirm('Retire this template? It can no longer be used in new periods.')">
+                                <button class="btn btn--ghost btn--sm" type="submit">Retire</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(templates)}">
+                    <td colspan="5" class="muted">No templates yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel" th:if="${canRecord}">
+            <h2>Upload a template</h2>
+            <form th:action="@{/certificates/templates}" th:object="${form}" method="post" enctype="multipart/form-data"
+                  novalidate>
+                <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                <div class="dash-two">
+                    <div class="field" th:classappend="${#fields.hasErrors('templateName')} ? 'invalid'"><label
+                            for="templateName">Name</label>
+                        <input id="templateName" th:field="*{templateName}" maxlength="100"><span class="msg"
+                                                                                                  th:if="${#fields.hasErrors('templateName')}"
+                                                                                                  th:errors="*{templateName}"></span>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('version')} ? 'invalid'"><label
+                            for="version">Version</label>
+                        <input id="version" th:field="*{version}" maxlength="10"><span class="msg"
+                                                                                       th:if="${#fields.hasErrors('version')}"
+                                                                                       th:errors="*{version}"></span>
+                    </div>
+                </div>
+                <div class="field"><label for="certificateType">Certificate type</label>
+                    <select id="certificateType" th:field="*{certificateType}">
+                        <option th:each="t : ${types}" th:value="${t}"
+                                th:text="${#strings.capitalize(t.name().toLowerCase())}">Baptism
+                        </option>
+                    </select></div>
+                <div class="field"><label for="file">File (PDF, JPG or PNG)</label><input id="file" type="file"
+                                                                                          name="file"
+                                                                                          accept="application/pdf,image/png,image/jpeg"
+                                                                                          required></div>
+                <button class="btn btn--sm" type="submit">Upload for approval</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>System · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('system')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div><h1>System</h1><span class="muted">Read-only health check. No parish content is shown here.</span>
+            </div>
+        </div>
+
+        <div class="dash-stats">
+            <div class="stat-card"><span class="eyebrow">Database</span>
+                <strong style="font-size:var(--fs-lg)" th:text="${dbOk} ? 'OK' : 'Problem'">OK</strong>
+                <div class="delta" th:text="${db}">Connected</div>
+            </div>
+            <div class="stat-card"><span class="eyebrow">Uploads</span>
+                <strong style="font-size:var(--fs-lg)" th:text="${uploadsSize}">0 MB</strong>
+                <div class="delta" th:text="'Disk free: ' + ${diskFree}">Disk free</div>
+            </div>
+            <div class="stat-card"><span class="eyebrow">Last backup</span>
+                <strong style="font-size:var(--fs-lg)" th:if="${lastBackup != null}"
+                        th:text="${#temporals.format(lastBackup, 'd MMM yyyy, HH:mm')}">date</strong>
+                <strong style="font-size:var(--fs-lg)" th:if="${lastBackup == null}"
+                        th:text="${backupConfigured} ? 'None found' : 'Not set up'">Not set up</strong>
+                <div class="delta" th:unless="${backupConfigured}">Set PARISH_BACKUP_DIR</div>
+            </div>
+            <div class="stat-card"><span class="eyebrow">Staff without two-step</span>
+                <strong style="font-size:var(--fs-lg)" th:text="${mfaOff}">0</strong>
+                <div class="delta">Required for these roles</div>
+            </div>
+        </div>
+
+        <div class="dash-two">
+            <div class="panel">
+                <h2>Application</h2>
+                <ul class="list">
+                    <li><span>Java</span><strong th:text="${javaVersion}">27</strong></li>
+                    <li><span>Running for</span><strong th:text="${uptime}">0 d</strong></li>
+                    <li><span>Server time</span><strong th:text="${#temporals.format(serverTime, 'd MMM yyyy, HH:mm')}">now</strong>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="panel">
+                <h2>Locked-out accounts</h2>
+                <p class="muted">5 failed sign-ins in the last 15 minutes. They unlock by themselves.</p>
+                <ul class="list">
+                    <li th:each="n : ${locked}"><span th:text="${n}">Name</span></li>
+                    <li th:if="${#lists.isEmpty(locked)}"><span class="muted">None right now.</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="panel table-wrap">
+            <h2>Two-step verification (required roles)</h2>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Two-step</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${staff}">
+                    <td th:text="${s.name}">Name</td>
+                    <td th:text="${s.role}">Role</td>
+                    <td><span class="badge badge--ok" th:if="${s.on}">On</span><span class="badge badge--warn"
+                                                                                     th:unless="${s.on}">Not set up</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(staff)}">
+                    <td colspan="3" class="muted">No staff accounts.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

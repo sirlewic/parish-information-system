@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Records · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('records')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1>Sacramental records</h1>
+                <p class="muted">The parish's baptism and confirmation registers.</p></div>
+            <div class="dash-actions" th:if="${canRecord}">
+                <a class="btn btn--sm" th:if="${tab == 'baptisms'}" th:href="@{/records/baptisms/new}">Add baptism</a>
+                <a class="btn btn--sm" th:if="${tab == 'confirmations'}" th:href="@{/records/confirmations/new}">Add
+                    confirmation</a>
+            </div>
+        </header>
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <div class="toolbar">
+            <a class="btn btn--sm" th:classappend="${tab != 'baptisms'} ? 'btn--ghost'"
+               th:href="@{/records(tab='baptisms')}">Baptisms</a>
+            <a class="btn btn--sm" th:classappend="${tab != 'confirmations'} ? 'btn--ghost'"
+               th:href="@{/records(tab='confirmations')}">Confirmations</a>
+            <form class="toolbar" th:action="@{/records}" method="get" style="margin-left:auto">
+                <input type="hidden" name="tab" th:value="${tab}">
+                <div class="field" style="margin:0"><label class="sr-only" for="q">Search by name</label>
+                    <input id="q" name="q" th:value="${q}" placeholder="Search by name"></div>
+                <button class="btn btn--ghost btn--sm" type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="panel table-wrap" th:if="${baptisms != null}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Register no.</th>
+                    <th>Name</th>
+                    <th>Baptised</th>
+                    <th>Minister</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${baptisms}">
+                    <td th:text="${b.registerNo}">no</td>
+                    <td><strong th:text="${b.fullName}">Name</strong></td>
+                    <td th:text="${#temporals.format(b.baptismDate, 'd MMM yyyy')}">date</td>
+                    <td th:text="${b.officiatingMinister}">min</td>
+                    <td><a class="btn btn--ghost btn--sm" th:href="@{/records/baptisms/{id}(id=${b.id})}">Open</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(baptisms)}">
+                    <td colspan="5" class="muted">No baptism records found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="panel table-wrap" th:if="${confirmations != null}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Register no.</th>
+                    <th>Name</th>
+                    <th>Confirmed</th>
+                    <th>Bishop</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${confirmations}">
+                    <td th:text="${c.registerNo}">no</td>
+                    <td><strong th:text="${c.fullName}">Name</strong></td>
+                    <td th:text="${#temporals.format(c.confirmationDate, 'd MMM yyyy')}">date</td>
+                    <td th:text="${c.officiatingBishop}">bishop</td>
+                    <td><a class="btn btn--ghost btn--sm" th:href="@{/records/confirmations/{id}(id=${c.id})}">Open</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(confirmations)}">
+                    <td colspan="5" class="muted">No confirmation records found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

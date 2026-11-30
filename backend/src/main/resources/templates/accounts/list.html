@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Accounts · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('accounts')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div><h1>Accounts</h1><span
+                    class="muted">Create staff accounts, verify members, suspend or reactivate.</span></div>
+            <div class="dash-actions"><a class="btn btn--sm" th:href="@{/accounts/new}">New staff account</a></div>
+        </div>
+
+        <div th:replace="~{fragments/shell :: flash}"></div>
+
+        <form class="toolbar" th:action="@{/accounts}" method="get">
+            <div class="field" style="margin:0;flex:1;min-width:220px">
+                <label for="q">Search name or email</label>
+                <input id="q" name="q" type="search" th:value="${q}">
+            </div>
+            <button class="btn btn--ghost btn--sm" type="submit">Search</button>
+        </form>
+
+        <div class="panel table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td>
+                        <strong th:text="${u.fullName}">Name</strong><br>
+                        <span class="muted" th:text="${u.email}">email</span>
+                    </td>
+                    <td th:text="${u.role.name().replace('_',' ')}">Role</td>
+                    <td>
+                        <span class="badge badge--err" th:if="${u.status.name() == 'SUSPENDED'}">Suspended</span>
+                        <span class="badge badge--ok" th:if="${u.status.name() == 'ACTIVE'}">Active</span>
+                        <span class="badge badge--warn" th:if="${u.role.name() == 'CONGREGANT' and !u.verified}">Unverified</span>
+                        <span class="badge badge--warn" th:if="${u.away}">Away</span>
+                        <span class="badge badge--ok" th:if="${u.mfaEnabled}">2-step on</span>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <form th:if="${u.role.name() == 'CONGREGANT'}"
+                                  th:action="@{/accounts/{id}/verified(id=${u.id})}" method="post">
+                                <input type="hidden" name="value" th:value="${!u.verified}">
+                                <button class="btn btn--ghost btn--sm" type="submit"
+                                        th:text="${u.verified} ? 'Remove verification' : 'Verify'">Verify
+                                </button>
+                            </form>
+                            <form th:if="${u.role.name() == 'VICAR' or u.role.name() == 'CURATE'}"
+                                  th:action="@{/accounts/{id}/away(id=${u.id})}" method="post">
+                                <input type="hidden" name="value" th:value="${!u.away}">
+                                <button class="btn btn--ghost btn--sm" type="submit"
+                                        th:text="${u.away} ? 'Mark back' : 'Mark away'">Mark away
+                                </button>
+                            </form>
+                            <form th:if="${u.role.name() != 'CONGREGANT'}"
+                                  th:action="@{/accounts/{id}/invite(id=${u.id})}" method="post">
+                                <button class="btn btn--ghost btn--sm" type="submit">Send password link</button>
+                            </form>
+                            <form th:if="${u.mfaEnabled and u.id != me.id and u.role.name() != 'SECRETARY'}"
+                                  th:action="@{/accounts/{id}/mfa-reset(id=${u.id})}" method="post"
+                                  onsubmit="return confirm('Reset two-step verification for this person? Only do this after confirming it is really them (call them).')">
+                                <button class="btn btn--ghost btn--sm" type="submit">Reset 2-step</button>
+                            </form>
+                            <form th:if="${u.id != me.id}" th:action="@{/accounts/{id}/status(id=${u.id})}"
+                                  method="post">
+                                <input type="hidden" name="value"
+                                       th:value="${u.status.name() == 'ACTIVE'} ? 'SUSPENDED' : 'ACTIVE'">
+                                <button class="btn btn--ghost btn--sm" type="submit"
+                                        th:text="${u.status.name() == 'ACTIVE'} ? 'Suspend' : 'Reactivate'">Suspend
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(users)}">
+                    <td colspan="4" class="muted">No accounts match.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

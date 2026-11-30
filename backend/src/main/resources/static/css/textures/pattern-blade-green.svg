@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="none">
+  <defs><pattern id="b" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-12)">
+    <line x1="0" y1="0" x2="0" y2="28" stroke="#235347" stroke-opacity="0.1" stroke-width="1"/>
+  </pattern></defs>
+  <rect width="100%" height="100%" fill="url(#b)"/>
+</svg>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Notices · Parish IS</title></head>
+<body>
+<main>
+    <header th:replace="~{fragments/shell :: publicbar}"></header>
+    <div class="wrap">
+        <h1 class="display">Notices</h1>
+        <p class="muted">What is happening in the parish. Signed-in verified members also see members-only notices.</p>
+
+        <div class="actions" th:if="${canDownload}">
+            <a class="btn btn--sm" th:href="@{/notices/download.txt}">Download all as text</a>
+        </div>
+
+        <div th:replace="~{fragments/carousel :: carousel(${notices})}"></div>
+
+        <ul class="card-list card-list--notices" style="margin-top:var(--s-5)">
+            <li class="notice-card" th:each="n : ${notices}" th:id="'n' + ${n.id}" data-notice
+                th:classappend="${n.imagePath == null} ? 'notice-card--text'">
+                <header class="notice-head">
+                    <h2 class="notice-title" th:text="${n.title}">Title</h2>
+                    <div class="notice-meta">
+                        <span class="eyebrow"
+                              th:text="'Until ' + ${#temporals.format(n.endDate, 'd MMMM yyyy')}">until</span>
+                        <span class="badge badge--ok"
+                              th:if="${n.visibility.name() == 'MEMBERS_ONLY'}">Members only</span>
+                        <span class="badge badge--warn" th:if="${n.visibility.name() == 'STAFF_ONLY'}">Staff only</span>
+                    </div>
+                </header>
+                <p class="notice-body" th:if="${n.body != null}" th:text="${n.body}">Body</p>
+                <img class="notice-thumb" th:if="${n.imagePath != null}" th:src="@{/files/notices/{id}(id=${n.id})}"
+                     th:alt="${n.title}" loading="lazy">
+                <div class="notice-foot" th:if="${canDownload and n.imagePath != null}">
+                    <a class="btn btn--ghost btn--sm"
+                       th:href="@{/files/notices/{id}(id=${n.id},download=true)}">Download picture</a>
+                </div>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(notices)}">There are no notices at the moment.</p>
+    </div>
+    <script th:src="@{/js/notices.js}" defer></script>
+</main>
+</body>
+</html>

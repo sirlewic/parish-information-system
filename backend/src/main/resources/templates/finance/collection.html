@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Weekly total · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('finance')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1 th:text="${id == null} ? 'Record weekly total' : 'Edit weekly total'">Weekly total</h1>
+                <p class="muted">One total for the whole week. Do not record who gave.</p></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/finance}">&larr; Finance</a></div>
+        </header>
+        <div class="panel">
+            <form th:action="${id == null} ? @{/finance/collections} : @{/finance/collections/{id}(id=${id})}"
+                  th:object="${form}" method="post" novalidate>
+                <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                <div class="field" th:classappend="${#fields.hasErrors('weekStartDate')} ? 'invalid'">
+                    <label for="weekStartDate">Sunday (or first day) of the week</label>
+                    <input id="weekStartDate" type="date" th:field="*{weekStartDate}">
+                    <span class="msg" th:if="${#fields.hasErrors('weekStartDate')}" th:errors="*{weekStartDate}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('totalAmount')} ? 'invalid'">
+                    <label for="totalAmount">Total collected (KES)</label>
+                    <input id="totalAmount" type="number" step="0.01" min="0" inputmode="decimal"
+                           th:field="*{totalAmount}">
+                    <span class="msg" th:if="${#fields.hasErrors('totalAmount')}" th:errors="*{totalAmount}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('notes')} ? 'invalid'">
+                    <label for="notes">Note (optional)</label>
+                    <input id="notes" type="text" th:field="*{notes}" maxlength="255">
+                    <span class="msg" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></span>
+                </div>
+                <button class="btn btn--sm" type="submit" th:if="${canRecord}">Save</button>
+            </form>
+            <form th:if="${id != null and canRecord}" th:action="@{/finance/collections/{id}/delete(id=${id})}"
+                  method="post"
+                  onsubmit="return confirm('Delete this weekly total? The deletion is recorded in the activity log.')"
+                  style="margin-top:var(--s-4)">
+                <button class="btn btn--ghost btn--sm" type="submit">Delete this total</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

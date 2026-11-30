@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Sidebar. Usage: <aside th:replace="~{fragments/shell :: side('accounts')}"></aside>
+     Collapses to icons (button at the bottom, remembered in the browser). Every link has a title so the
+     name shows on hover when collapsed. To add a menu item, copy one <a> line and change the href, icon and label. -->
+<aside class="dash-side" th:fragment="side(active)">
+    <div class="dash-brand"><small>Parish IS</small><b>St. Parish</b></div>
+    <nav class="dash-nav" aria-label="Main">
+        <a th:href="@{/dashboard}" title="Dashboard" th:classappend="${active == 'dashboard'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-dashboard"/>
+            </svg>
+            <span class="lbl">Dashboard</span></a>
+        <a th:if="${me != null and #lists.contains({'VICAR','CURATE','SECRETARY','PRAISE_TEAM','MEDIA_TEAM'}, me.role.name())}"
+           th:href="@{/manage/services}" title="Services" th:classappend="${active == 'services'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-services"/>
+            </svg>
+            <span class="lbl">Services</span></a>
+        <a th:if="${me != null and #lists.contains({'VICAR','CURATE','SECRETARY'}, me.role.name())}"
+           th:href="@{/manage/notices}" title="Notices" th:classappend="${active == 'notices'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-notices"/>
+            </svg>
+            <span class="lbl">Notices</span></a>
+        <a th:if="${me != null and !#lists.contains({'VICAR','CURATE','SECRETARY'}, me.role.name())}"
+           th:href="@{/notices}" title="Notices" th:classappend="${active == 'notices'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-notices"/>
+            </svg>
+            <span class="lbl">Notices</span></a>
+        <a th:if="${me != null and #lists.contains({'VICAR','CURATE'}, me.role.name())}"
+           th:href="@{/manage/suggestions}" title="Sermon suggestions"
+           th:classappend="${active == 'suggestions'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-suggest"/>
+            </svg>
+            <span class="lbl">Suggestions</span></a>
+        <a th:if="${me != null and #lists.contains({'VICAR','CURATE','SECRETARY'}, me.role.name())}"
+           th:href="@{/records}" title="Records" th:classappend="${active == 'records'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-records"/>
+            </svg>
+            <span class="lbl">Records</span></a>
+        <a th:if="${me != null and #lists.contains({'VICAR','CURATE','SECRETARY'}, me.role.name())}"
+           th:href="@{/certificates}" title="Certificates" th:classappend="${active == 'certificates'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-cert"/>
+            </svg>
+            <span class="lbl">Certificates</span></a>
+        <a th:if="${me != null and #lists.contains({'VICAR','CURATE','SECRETARY'}, me.role.name())}"
+           th:href="@{/finance}" title="Finance" th:classappend="${active == 'finance'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-finance"/>
+            </svg>
+            <span class="lbl">Finance</span></a>
+        <a th:if="${me != null and me.role.name() == 'SECRETARY'}" th:href="@{/accounts}" title="Accounts"
+           th:classappend="${active == 'accounts'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-accounts"/>
+            </svg>
+            <span class="lbl">Accounts</span></a>
+        <a th:if="${me != null and me.role.name() == 'IT_ADMIN'}" th:href="@{/system}" title="System"
+           th:classappend="${active == 'system'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-system"/>
+            </svg>
+            <span class="lbl">System</span></a>
+        <a th:if="${me != null}" th:href="@{/notes}" title="My notes" th:classappend="${active == 'notes'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-notes"/>
+            </svg>
+            <span class="lbl">My notes</span></a>
+        <a th:href="@{/audit}" title="Activity" th:classappend="${active == 'audit'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-activity"/>
+            </svg>
+            <span class="lbl">Activity</span></a>
+        <a th:href="@{/profile}" title="Profile" th:classappend="${active == 'profile'} ? 'active'">
+            <svg class="ico">
+                <use href="#i-profile"/>
+            </svg>
+            <span class="lbl">Profile</span></a>
+        <a th:href="@{/}" title="Public site">
+            <svg class="ico">
+                <use href="#i-site"/>
+            </svg>
+            <span class="lbl">Public site</span></a>
+    </nav>
+    <div class="dash-foot">
+        <button type="button" onclick="parishTheme.toggle()" title="Switch light or dark">
+            <svg class="moon-ico">
+                <use href="#i-moon"/>
+            </svg>
+            <svg class="sun-ico">
+                <use href="#i-sun"/>
+            </svg>
+            <span class="lbl">Light or dark</span>
+        </button>
+        <button type="button" class="dash-collapse" onclick="parishSide.toggle()" title="Collapse or expand the menu"
+                aria-expanded="true">
+            <svg>
+                <use href="#i-collapse"/>
+            </svg>
+            <span class="lbl">Collapse menu</span>
+        </button>
+    </div>
+</aside>
+
+<!-- Top bar for public pages. Usage: <header th:replace="~{fragments/shell :: publicbar}"></header> -->
+<header class="public-bar no-print" th:fragment="publicbar">
+    <a class="public-brand" th:href="@{/}">Parish IS</a>
+    <nav aria-label="Public">
+        <a th:href="@{/services}">Services</a>
+        <a th:href="@{/services/calendar}">Calendar</a>
+        <a th:href="@{/sermons}">Sermons</a>
+        <a th:href="@{/notices}">Notices</a>
+        <a th:if="${me == null}" th:href="@{/login}">Sign in</a>
+        <a th:if="${me != null}" th:href="@{/dashboard}">Dashboard</a>
+    </nav>
+</header>
+
+<!-- Flash messages set by controllers (ok, warn, error). -->
+<div th:fragment="flash">
+    <div class="flash flash--ok" role="status" th:if="${ok}" th:text="${ok}"></div>
+    <div class="flash flash--warn" role="status" th:if="${warn}" th:text="${warn}"></div>
+    <div class="flash flash--err" role="alert" th:if="${error}" th:text="${error}"></div>
+</div>
+
+</body>
+</html>

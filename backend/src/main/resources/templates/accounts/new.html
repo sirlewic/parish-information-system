@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>New staff account · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('accounts')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div><h1>New staff account</h1>
+                <span class="muted">They receive an email link to choose their own password. You never see it.</span>
+            </div>
+        </div>
+
+        <div class="panel" style="max-width:520px">
+            <form th:action="@{/accounts}" th:object="${form}" method="post" novalidate>
+                <div class="form-status error" role="alert" th:if="${#fields.hasGlobalErrors()}"
+                     th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('fullName')} ? 'invalid'">
+                    <label for="fullName">Full name</label>
+                    <input id="fullName" th:field="*{fullName}" type="text" maxlength="100">
+                    <span class="msg" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'invalid'">
+                    <label for="email">Email</label>
+                    <input id="email" th:field="*{email}" type="email" maxlength="100">
+                    <span class="msg" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="field">
+                    <label for="phone">Phone (optional)</label>
+                    <input id="phone" th:field="*{phone}" type="tel" maxlength="20">
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('role')} ? 'invalid'">
+                    <label for="role">Role</label>
+                    <select id="role" th:field="*{role}">
+                        <option value="">Choose a role</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.name().replace('_',' ')}">Role
+                        </option>
+                    </select>
+                    <span class="msg" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
+                </div>
+                <div class="actions">
+                    <button class="btn btn--sm" type="submit">Create and email link</button>
+                    <a class="btn btn--ghost btn--sm" th:href="@{/accounts}">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

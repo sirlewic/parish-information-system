@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Notice · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('notices')}"></aside>
+    <section class="dash-main">
+        <header class="dash-top">
+            <div><h1 th:text="${notice == null} ? 'Post a notice' : 'Edit notice'">Notice</h1></div>
+            <div class="dash-actions"><a class="btn btn--ghost btn--sm" th:href="@{/manage/notices}">&larr; Notices</a>
+            </div>
+        </header>
+
+        <div class="panel">
+            <!-- multipart: needed for the picture. The CSRF token is added by th:action. -->
+            <form th:action="${notice == null} ? @{/manage/notices} : @{/manage/notices/{id}(id=${notice.id})}"
+                  th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+                <div class="flash flash--err" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+                <div class="field" th:classappend="${#fields.hasErrors('title')} ? 'invalid'">
+                    <label for="title">Title</label>
+                    <input id="title" type="text" th:field="*{title}" maxlength="150">
+                    <span class="msg" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('body')} ? 'invalid'">
+                    <label for="body">Details (optional)</label>
+                    <textarea id="body" rows="5" th:field="*{body}" maxlength="5000"></textarea>
+                    <span class="msg" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></span>
+                </div>
+                <div class="field">
+                    <label for="visibility">Who can see it</label>
+                    <select id="visibility" th:field="*{visibility}">
+                        <option th:each="v : ${levels}" th:value="${v}"
+                                th:text="${v.name() == 'PUBLIC'} ? 'Everyone (public)' : (${v.name() == 'MEMBERS_ONLY'} ? 'Verified members only' : 'Staff only')">
+                            Public
+                        </option>
+                    </select>
+                </div>
+                <div class="dash-two">
+                    <div class="field" th:classappend="${#fields.hasErrors('startDate')} ? 'invalid'">
+                        <label for="startDate">First day shown</label>
+                        <input id="startDate" type="date" th:field="*{startDate}">
+                        <span class="msg" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></span>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('endDate')} ? 'invalid'">
+                        <label for="endDate">Last day shown</label>
+                        <input id="endDate" type="date" th:field="*{endDate}">
+                        <span class="msg" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="image">Picture (JPG or PNG, up to 5 MB; landscape works best)</label>
+                    <div th:if="${notice != null and notice.imagePath != null}" class="notice-current">
+                        <img th:src="@{/files/notices/{id}(id=${notice.id})}" alt="Current picture">
+                        <label class="check"><input type="checkbox" th:field="*{removeImage}"> Remove this
+                            picture</label>
+                    </div>
+                    <input id="image" type="file" name="image" accept="image/png,image/jpeg">
+                </div>
+
+                <button class="btn btn--sm" type="submit" th:text="${notice == null} ? 'Post notice' : 'Save changes'">
+                    Save
+                </button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

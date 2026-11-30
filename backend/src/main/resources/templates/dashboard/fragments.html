@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Loaded on demand by static/js/lazy.js. Each fragment is returned alone by DashboardController. -->
+
+<th:block th:fragment="stats">
+    <a class="stat-card stat-link" th:each="s : ${stats}" th:href="@{${s.href}}">
+        <span class="eyebrow" th:text="${s.label}">Label</span>
+        <strong th:text="${s.value}">0</strong>
+        <div class="delta" th:text="${s.hint}">Hint</div>
+    </a>
+</th:block>
+
+<th:block th:fragment="upcoming">
+    <h2>Coming up</h2>
+    <ul class="list">
+        <li th:each="s : ${upcoming}">
+            <div><strong th:text="${s.title}">Service</strong>
+                <span class="muted"
+                      th:text="${#temporals.format(s.serviceDate, 'd MMMM') + ' · ' + #temporals.format(s.startTime, 'HH:mm')}">date</span>
+            </div>
+        </li>
+        <li th:if="${#lists.isEmpty(upcoming)}"><span class="muted">No upcoming services published.</span></li>
+    </ul>
+</th:block>
+
+<th:block th:fragment="notices">
+    <h2>Notices</h2>
+    <ul class="list">
+        <li th:each="n, st : ${notices}" th:if="${st.index lt 5}">
+            <div><strong th:text="${n.title}">Notice</strong>
+                <span class="muted" th:text="'Until ' + ${#temporals.format(n.endDate, 'd MMM')}">until</span></div>
+            <span class="badge badge--warn" th:if="${n.visibility.name() == 'STAFF_ONLY'}">Staff</span>
+            <span class="badge badge--ok" th:if="${n.visibility.name() == 'MEMBERS_ONLY'}">Members</span>
+        </li>
+        <li th:if="${#lists.isEmpty(notices)}"><span class="muted">No notices showing.</span></li>
+    </ul>
+</th:block>
+
+</body>
+</html>

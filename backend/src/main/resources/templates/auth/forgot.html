@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Forgot password · Parish IS</title></head>
+<body>
+<main class="narrow">
+    <div class="panel">
+        <h2>Forgot your password?</h2>
+
+        <div class="flash flash--ok" role="status" th:if="${param.sent}">
+            If that email has an account, a reset link is on its way. It works once and expires in 30 minutes.
+        </div>
+
+        <form th:action="@{/forgot-password}" th:object="${form}" method="post" novalidate th:unless="${param.sent}">
+            <p class="muted">Enter your email and we will send you a link to choose a new password.</p>
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'invalid'">
+                <label for="email">Email</label>
+                <input id="email" th:field="*{email}" type="email" autocomplete="username" autofocus>
+                <span class="msg" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+            <button class="btn btn--block" type="submit">Send reset link</button>
+        </form>
+        <p class="switch"><a th:href="@{/login}">Back to sign in</a></p>
+    </div>
+</main>
+</body>
+</html>

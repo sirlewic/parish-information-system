@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main})}">
+<head><title>Activity · Parish IS</title></head>
+<body>
+<main class="dash">
+    <aside th:replace="~{fragments/shell :: side('audit')}"></aside>
+
+    <section class="dash-main">
+        <div class="dash-top">
+            <div><h1>Activity</h1>
+                <span class="muted">Who changed what, and when. You see the areas that apply to your role.</span></div>
+        </div>
+
+        <div class="panel table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Who</th>
+                    <th>Area</th>
+                    <th>What</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${page.content}">
+                    <td th:text="${#temporals.format(a.at, 'dd MMM yyyy HH:mm')}">date</td>
+                    <td th:text="${a.actorName != null} ? ${a.actorName} : 'System / not signed in'">who</td>
+                    <td th:text="${a.module}">module</td>
+                    <td><strong th:text="${a.action}">action</strong><br><span class="muted" th:text="${a.description}">desc</span>
+                    </td>
+                    <td>
+                        <details th:if="${a.oldValue != null or a.newValue != null}">
+                            <summary>Show</summary>
+                            <pre th:if="${a.oldValue != null}" th:text="'Before: ' + ${a.oldValue}"></pre>
+                            <pre th:if="${a.newValue != null}" th:text="'After: ' + ${a.newValue}"></pre>
+                        </details>
+                        <span class="muted" th:if="${a.ipAddress != null}" th:text="${a.ipAddress}">ip</span>
+                    </td>
+                </tr>
+                <tr th:if="${page.empty}">
+                    <td colspan="5" class="muted">Nothing recorded yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions" th:if="${page.totalPages > 1}">
+            <a class="btn btn--ghost btn--sm" th:if="${page.hasPrevious()}"
+               th:href="@{/audit(page=${page.number - 1})}">Newer</a>
+            <span class="muted" th:text="'Page ' + ${page.number + 1} + ' of ' + ${page.totalPages}"></span>
+            <a class="btn btn--ghost btn--sm" th:if="${page.hasNext()}" th:href="@{/audit(page=${page.number + 1})}">Older</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
