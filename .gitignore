@@ -20,4 +20,4 @@ application-local.*
 
 # Packages and the large report (keep the report out of the repository)
 *.zip
-docs/*.docx
+docs/
